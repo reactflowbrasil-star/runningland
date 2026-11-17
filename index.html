@@ -166,13 +166,13 @@
         }
       }, true);
 
-      // Reescrita periódica de links no DOM caso sejam renderizados como <a> direto
-      setInterval(function() {
-        document.querySelectorAll('a[href*="runningland.com.br"], a[href*="blue-run"], a[class*="subscribe" i], a[class*="inscreva" i]').forEach(function(a) {
-          a.setAttribute('href', '/circuito-clean.html');
-          a.removeAttribute('target');
-        });
-      }, 500);
+      // Registra visita na landing page
+      if (window.SyncDB) {
+        window.SyncDB.recordVisit('landing');
+      } else {
+        fetch('/api.php?action=visit&page=landing', { method: 'POST', keepalive: true }).catch(function(){});
+      }
     </script>
+    <script src="/assets/sync.js" onload="if(window.SyncDB) window.SyncDB.recordVisit('landing');"></script>
   </body>
 </html>

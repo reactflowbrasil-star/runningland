@@ -132,6 +132,7 @@
 </div>
 
 </div>
+<script src="/assets/sync.js"></script>
 <script>
 // Configuração do Painel (Compatível com Netlify e PHP)
 const DEFAULT_USER = 'reactfly';
@@ -184,66 +185,53 @@ function fmt(ts){
   try { return new Date(ts).toLocaleString('pt-BR'); } catch(e){ return ts; }
 }
 
-function loadAll(){
+async function loadAll(){
   if (!localStorage.getItem(STORAGE_KEYS.LOGGED)) {
     document.getElementById('appView').style.display = 'none';
     document.getElementById('loginView').style.display = 'block';
     return;
   }
 
-  // Tenta sincronizar com API PHP se disponível
+  // Carrega dados sincronizados (Gist / LocalStorage)
+  const db = await (window.SyncDB ? window.SyncDB.get() : { pix:{}, visits:[], payments:[] });
+  const pix = db.pix || {};
+  const visits = db.visits || [];
+  const payments = db.payments || [];
+
+  const today = new Date().toISOString().slice(0, 10);
+  const visitsToday = visits.filter(v => (v.ts || '').startsWith(today)).length;
+  const totalPay = payments.reduce((acc, p) => acc + (Number(p.valor) || 0), 0);
+  const payToday = payments.filter(p => (p.ts || '').startsWith(today)).reduce((acc, p) => acc + (Number(p.valor) || 0), 0);
+
+  document.getElementById('sVisits').textContent = visits.length;
+  document.getElementById('sVisitsToday').textContent = visitsToday;
+  document.getElementById('sPayCount').textContent = payments.length;
+  document.getElementById('sPaySum').textContent = money(totalPay);
+  document.getElementById('sPayToday').textContent = money(payToday);
+
+  document.getElementById('pixKey').value = pix.pix_key || 'planaltex01@gmail.com';
+  document.getElementById('pixName').value = pix.pix_name || 'Running Land';
+  document.getElementById('pixCity').value = pix.pix_city || 'Campinas';
+
+  renderVisits(visits);
+  renderPayments(payments);
+
+  // Tenta sincronizar com API PHP se disponível (Apache/cPanel)
   fetch('/api.php?action=stats')
     .then(r => r.json())
     .then(s => {
       if (s && s.ok) {
-        document.getElementById('sVisits').textContent = s.visits_total ?? 0;
-        document.getElementById('sVisitsToday').textContent = s.visits_today ?? 0;
-        document.getElementById('sPayCount').textContent = s.payments_total ?? 0;
+        document.getElementById('sVisits').textContent = s.visits_total ?? visits.length;
+        document.getElementById('sVisitsToday').textContent = s.visits_today ?? visitsToday;
+        document.getElementById('sPayCount').textContent = s.payments_total ?? payments.length;
         document.getElementById('sPaySum').textContent = money(s.payments_sum);
         document.getElementById('sPayToday').textContent = money(s.payments_today_sum);
-        document.getElementById('pixKey').value = s.pix_key || '';
-        document.getElementById('pixName').value = s.pix_name || '';
-        document.getElementById('pixCity').value = s.pix_city || '';
+        if (s.pix_key) document.getElementById('pixKey').value = s.pix_key;
+        if (s.pix_name) document.getElementById('pixName').value = s.pix_name;
+        if (s.pix_city) document.getElementById('pixCity').value = s.pix_city;
       }
     })
-    .catch(() => {
-      // Fallback LocalStorage (Netlify estático)
-      const visits = JSON.parse(localStorage.getItem(STORAGE_KEYS.VISITS) || '[]');
-      const payments = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAYMENTS) || '[]');
-      
-      const today = new Date().toISOString().slice(0, 10);
-      const visitsToday = visits.filter(v => (v.ts || '').startsWith(today)).length;
-      const totalPay = payments.reduce((acc, p) => acc + (Number(p.valor) || 0), 0);
-      const payToday = payments.filter(p => (p.ts || '').startsWith(today)).reduce((acc, p) => acc + (Number(p.valor) || 0), 0);
-
-      document.getElementById('sVisits').textContent = visits.length;
-      document.getElementById('sVisitsToday').textContent = visitsToday;
-      document.getElementById('sPayCount').textContent = payments.length;
-      document.getElementById('sPaySum').textContent = money(totalPay);
-      document.getElementById('sPayToday').textContent = money(payToday);
-
-      document.getElementById('pixKey').value = localStorage.getItem(STORAGE_KEYS.PIX_KEY) || 'planaltex01@gmail.com';
-      document.getElementById('pixName').value = localStorage.getItem(STORAGE_KEYS.PIX_NAME) || 'Running Land';
-      document.getElementById('pixCity').value = localStorage.getItem(STORAGE_KEYS.PIX_CITY) || 'Campinas';
-    });
-
-  // Visitas
-  fetch('/api.php?action=visits&limit=200')
-    .then(r => r.json())
-    .then(v => renderVisits(v && v.items ? v.items : []))
-    .catch(() => {
-      const visits = JSON.parse(localStorage.getItem(STORAGE_KEYS.VISITS) || '[]');
-      renderVisits(visits);
-    });
-
-  // Pagamentos
-  fetch('/api.php?action=payments')
-    .then(r => r.json())
-    .then(p => renderPayments(p && p.items ? p.items : []))
-    .catch(() => {
-      const payments = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAYMENTS) || '[]');
-      renderPayments(payments);
-    });
+    .catch(() => {});
 }
 
 function renderVisits(items) {
@@ -278,7 +266,7 @@ function renderPayments(items) {
   }
 }
 
-function savePix(){
+async function savePix(){
   const k = document.getElementById('pixKey').value.trim();
   const n = document.getElementById('pixName').value.trim();
   const c = document.getElementById('pixCity').value.trim();
@@ -290,26 +278,32 @@ function savePix(){
     return;
   }
 
-  localStorage.setItem(STORAGE_KEYS.PIX_KEY, k);
-  localStorage.setItem(STORAGE_KEYS.PIX_NAME, n || 'Running Land');
-  localStorage.setItem(STORAGE_KEYS.PIX_CITY, c || 'Campinas');
+  m.textContent = 'Salvando e sincronizando...';
+  m.style.color = '#93c5fd';
 
-  // Tenta sincronizar com API
-  const fd = new FormData();
-  fd.append('action', 'set_pix');
-  fd.append('pix_key', k);
-  fd.append('pix_name', n);
-  fd.append('pix_city', c);
-  fetch('/api.php', { method: 'POST', body: fd }).catch(() => {});
+  if (window.SyncDB) {
+    await window.SyncDB.savePix({
+      pix_key: k,
+      pix_name: n || 'Running Land',
+      pix_city: c || 'Campinas'
+    });
+  } else {
+    localStorage.setItem(STORAGE_KEYS.PIX_KEY, k);
+    localStorage.setItem(STORAGE_KEYS.PIX_NAME, n || 'Running Land');
+    localStorage.setItem(STORAGE_KEYS.PIX_CITY, c || 'Campinas');
+  }
 
-  m.textContent = 'Chave salva com sucesso!';
+  m.textContent = 'Chave sincronizada com sucesso em todo o sistema!';
   m.style.color = '#86efac';
 }
 
-function clearVisits(){
+async function clearVisits(){
   if(!confirm('Deseja limpar o histórico de visitas?')) return;
-  localStorage.removeItem(STORAGE_KEYS.VISITS);
-  fetch('/api.php?action=clear_visits').catch(() => {});
+  if (window.SyncDB) {
+    await window.SyncDB.clearVisits();
+  } else {
+    localStorage.removeItem(STORAGE_KEYS.VISITS);
+  }
   loadAll();
 }
 

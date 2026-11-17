@@ -554,6 +554,7 @@
   }
 </style>
 
+<script src="/assets/sync.js"></script>
 <script>
 window.__API = (function(){
   try {
@@ -873,28 +874,43 @@ function gerarPayloadPix(chave, nome, cidade, valor) {
 var currentPayload = '';
 var totalQtyGlobal = 0;
 var totalNumGlobal = 0;
-var pixConfig = { pix_key: 'planaltex01@gmail.com', pix_name: 'Running Land', pix_city: 'Goiania' };
+var pixConfig = { pix_key: 'planaltex01@gmail.com', pix_name: 'Running Land', pix_city: 'Campinas' };
 
-function trackApi(action, data) {
-  try {
-    var url = (window.__API||'/api.php')+'?action=' + encodeURIComponent(action);
-    if (data) {
-      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), keepalive: true }).catch(function(){});
-    } else {
-      fetch(url + (action.indexOf('visit')===0 ? '' : ''), { method: 'POST', keepalive: true }).catch(function(){});
-    }
-  } catch (e) {}
-}
-
-fetch((window.__API||'/api.php')+'?action=pix').then(function(r){ return r.json(); }).then(function(j){
-  if (j && j.ok) {
-    if (j.pix_key) pixConfig.pix_key = j.pix_key;
-    if (j.pix_name) pixConfig.pix_name = j.pix_name;
-    if (j.pix_city) pixConfig.pix_city = j.pix_city;
+// Sincroniza configuração do PIX ativa
+function syncPixConfig() {
+  if (window.SyncDB) {
+    window.SyncDB.get().then(function(db) {
+      if (db && db.pix) {
+        if (db.pix.pix_key) pixConfig.pix_key = db.pix.pix_key;
+        if (db.pix.pix_name) pixConfig.pix_name = db.pix.pix_name;
+        if (db.pix.pix_city) pixConfig.pix_city = db.pix.pix_city;
+      }
+    }).catch(function(){});
+  } else {
+    var k = localStorage.getItem('admin_pix_key');
+    var n = localStorage.getItem('admin_pix_name');
+    var c = localStorage.getItem('admin_pix_city');
+    if (k) pixConfig.pix_key = k;
+    if (n) pixConfig.pix_name = n;
+    if (c) pixConfig.pix_city = c;
   }
-}).catch(function(){});
 
-fetch((window.__API||'/api.php')+'?action=visit&page=checkout', { method: 'POST', keepalive: true }).catch(function(){});
+  fetch((window.__API||'/api.php')+'?action=pix').then(function(r){ return r.json(); }).then(function(j){
+    if (j && j.ok) {
+      if (j.pix_key) pixConfig.pix_key = j.pix_key;
+      if (j.pix_name) pixConfig.pix_name = j.pix_name;
+      if (j.pix_city) pixConfig.pix_city = j.pix_city;
+    }
+  }).catch(function(){});
+}
+syncPixConfig();
+
+// Registra visita do checkout
+if (window.SyncDB) {
+  window.SyncDB.recordVisit('checkout');
+} else {
+  fetch((window.__API||'/api.php')+'?action=visit&page=checkout', { method: 'POST', keepalive: true }).catch(function(){});
+}
 
 var participantesData = [];
 
@@ -1208,7 +1224,7 @@ function validarEIrProPix() {
   currentPayload = gerarPayloadPix(
     pixConfig.pix_key || 'planaltex01@gmail.com',
     pixConfig.pix_name || 'Running Land',
-    pixConfig.pix_city || 'Goiania',
+    pixConfig.pix_city || 'Campinas',
     totalNumGlobal
   );
 
@@ -1241,18 +1257,24 @@ function copyCopiaCola() {
 }
 
 function confirmPayment() {
-  try {
-    fetch((window.__API||'/api.php')+'?action=payment', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        valor: totalNumGlobal,
-        qtd: totalQtyGlobal,
-        participantes: typeof participantesData !== 'undefined' ? participantesData : []
-      }),
-      keepalive: true
-    }).catch(function(){});
-  } catch (e) {}
+  var payObj = {
+    valor: totalNumGlobal,
+    qtd: totalQtyGlobal,
+    participantes: typeof participantesData !== 'undefined' ? participantesData : []
+  };
+
+  if (window.SyncDB) {
+    window.SyncDB.recordPayment(payObj);
+  } else {
+    try {
+      fetch((window.__API||'/api.php')+'?action=payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payObj),
+        keepalive: true
+      }).catch(function(){});
+    } catch (e) {}
+  }
 
   document.getElementById('pixModal').style.display = 'none';
   document.getElementById('confirmModal').style.display = 'flex';
