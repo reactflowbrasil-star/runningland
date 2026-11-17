@@ -133,10 +133,18 @@
 
 </div>
 <script>
-const API = (function(){
-  var p = location.pathname.replace(/\/painel(\/.*)?$/, '');
-  return (p ? p : '') + '/api.php';
-})();
+// Configuração do Painel (Compatível com Netlify e PHP)
+const DEFAULT_USER = 'reactfly';
+const DEFAULT_PASS = 'Arthur2026@@';
+
+const STORAGE_KEYS = {
+  LOGGED: 'admin_logged',
+  PIX_KEY: 'admin_pix_key',
+  PIX_NAME: 'admin_pix_name',
+  PIX_CITY: 'admin_pix_city',
+  VISITS: 'admin_visits',
+  PAYMENTS: 'admin_payments'
+};
 
 function tab(btn){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
@@ -145,116 +153,173 @@ function tab(btn){
   document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
 }
 
-async function doLogin(){
+function doLogin(){
   const errEl = document.getElementById('loginErr');
   errEl.style.display = 'none';
-  try {
-    const fd = new FormData();
-    fd.append('action','login');
-    fd.append('user', document.getElementById('user').value.trim());
-    fd.append('pass', document.getElementById('pass').value);
-    const r = await fetch(API, {method:'POST', body:fd, credentials:'same-origin'});
-    const j = await r.json();
-    if(!j.ok){
-      errEl.style.display='block';
-      errEl.textContent = j.error || 'Credenciais inválidas';
-      return;
-    }
-    document.getElementById('loginView').style.display='none';
-    document.getElementById('appView').style.display='block';
+  const u = document.getElementById('user').value.trim();
+  const p = document.getElementById('pass').value;
+
+  if (u === DEFAULT_USER && p === DEFAULT_PASS) {
+    localStorage.setItem(STORAGE_KEYS.LOGGED, '1');
+    document.getElementById('loginView').style.display = 'none';
+    document.getElementById('appView').style.display = 'block';
     loadAll();
-  } catch(e) {
+  } else {
     errEl.style.display = 'block';
-    errEl.textContent = 'Erro de conexão: ' + e.message;
+    errEl.textContent = 'Usuário ou senha incorretos';
   }
 }
 
-async function doLogout(){
-  try { await fetch(API+'?action=logout', {credentials:'same-origin'}); } catch(e){}
+function doLogout(){
+  localStorage.removeItem(STORAGE_KEYS.LOGGED);
   location.reload();
 }
 
 function money(n){
   return 'R$ ' + (Number(n)||0).toFixed(2).replace('.',',');
 }
+
 function fmt(ts){
   if(!ts) return '—';
   try { return new Date(ts).toLocaleString('pt-BR'); } catch(e){ return ts; }
 }
 
-async function loadAll(){
-  try {
-    const s = await fetch(API+'?action=stats', {credentials:'same-origin'}).then(r=>r.json());
-    if(!s || !s.ok){
-      if(s && s.error==='unauthorized') {
-        document.getElementById('appView').style.display='none';
-        document.getElementById('loginView').style.display='block';
+function loadAll(){
+  if (!localStorage.getItem(STORAGE_KEYS.LOGGED)) {
+    document.getElementById('appView').style.display = 'none';
+    document.getElementById('loginView').style.display = 'block';
+    return;
+  }
+
+  // Tenta sincronizar com API PHP se disponível
+  fetch('/api.php?action=stats')
+    .then(r => r.json())
+    .then(s => {
+      if (s && s.ok) {
+        document.getElementById('sVisits').textContent = s.visits_total ?? 0;
+        document.getElementById('sVisitsToday').textContent = s.visits_today ?? 0;
+        document.getElementById('sPayCount').textContent = s.payments_total ?? 0;
+        document.getElementById('sPaySum').textContent = money(s.payments_sum);
+        document.getElementById('sPayToday').textContent = money(s.payments_today_sum);
+        document.getElementById('pixKey').value = s.pix_key || '';
+        document.getElementById('pixName').value = s.pix_name || '';
+        document.getElementById('pixCity').value = s.pix_city || '';
       }
-      return;
-    }
-    document.getElementById('sVisits').textContent = s.visits_total ?? 0;
-    document.getElementById('sVisitsToday').textContent = s.visits_today ?? 0;
-    document.getElementById('sPayCount').textContent = s.payments_total ?? 0;
-    document.getElementById('sPaySum').textContent = money(s.payments_sum);
-    document.getElementById('sPayToday').textContent = money(s.payments_today_sum);
-    document.getElementById('pixKey').value = s.pix_key||'';
-    document.getElementById('pixName').value = s.pix_name||'';
-    document.getElementById('pixCity').value = s.pix_city||'';
+    })
+    .catch(() => {
+      // Fallback LocalStorage (Netlify estático)
+      const visits = JSON.parse(localStorage.getItem(STORAGE_KEYS.VISITS) || '[]');
+      const payments = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAYMENTS) || '[]');
+      
+      const today = new Date().toISOString().slice(0, 10);
+      const visitsToday = visits.filter(v => (v.ts || '').startsWith(today)).length;
+      const totalPay = payments.reduce((acc, p) => acc + (Number(p.valor) || 0), 0);
+      const payToday = payments.filter(p => (p.ts || '').startsWith(today)).reduce((acc, p) => acc + (Number(p.valor) || 0), 0);
 
-    const v = await fetch(API+'?action=visits&limit=200', {credentials:'same-origin'}).then(r=>r.json());
-    const vb = document.getElementById('visitsBody');
-    if(!v || !v.items || !v.items.length) {
-      vb.innerHTML='<tr><td colspan="4" class="muted">Nenhuma visita registrada</td></tr>';
-    } else {
-      vb.innerHTML = v.items.map(i=>`<tr>
-        <td>${fmt(i.ts)}</td>
-        <td><span class="badge">${i.page||'—'}</span></td>
-        <td>${i.ip||'—'}</td>
-        <td class="muted">${(i.ref||'—').slice(0,60)}</td>
-      </tr>`).join('');
-    }
+      document.getElementById('sVisits').textContent = visits.length;
+      document.getElementById('sVisitsToday').textContent = visitsToday;
+      document.getElementById('sPayCount').textContent = payments.length;
+      document.getElementById('sPaySum').textContent = money(totalPay);
+      document.getElementById('sPayToday').textContent = money(payToday);
 
-    const p = await fetch(API+'?action=payments', {credentials:'same-origin'}).then(r=>r.json());
-    const pb = document.getElementById('payBody');
-    if(!p || !p.items || !p.items.length) {
-      pb.innerHTML='<tr><td colspan="5" class="muted">Nenhum pagamento registrado</td></tr>';
-    } else {
-      pb.innerHTML = p.items.map(i=>{
-        const nomes = (i.participantes||[]).map(x=>x.nome||x.email||'').filter(Boolean).join(', ');
-        return `<tr>
-          <td>${fmt(i.ts)}</td>
-          <td><strong>${money(i.valor)}</strong></td>
-          <td>${i.qtd||'—'}</td>
-          <td class="muted">${nomes||'—'}</td>
-          <td>${i.ip||'—'}</td>
-        </tr>`;
-      }).join('');
-    }
-  } catch(e) {
-    console.error('Erro ao carregar dados:', e);
+      document.getElementById('pixKey').value = localStorage.getItem(STORAGE_KEYS.PIX_KEY) || 'planaltex01@gmail.com';
+      document.getElementById('pixName').value = localStorage.getItem(STORAGE_KEYS.PIX_NAME) || 'Running Land';
+      document.getElementById('pixCity').value = localStorage.getItem(STORAGE_KEYS.PIX_CITY) || 'Campinas';
+    });
+
+  // Visitas
+  fetch('/api.php?action=visits&limit=200')
+    .then(r => r.json())
+    .then(v => renderVisits(v && v.items ? v.items : []))
+    .catch(() => {
+      const visits = JSON.parse(localStorage.getItem(STORAGE_KEYS.VISITS) || '[]');
+      renderVisits(visits);
+    });
+
+  // Pagamentos
+  fetch('/api.php?action=payments')
+    .then(r => r.json())
+    .then(p => renderPayments(p && p.items ? p.items : []))
+    .catch(() => {
+      const payments = JSON.parse(localStorage.getItem(STORAGE_KEYS.PAYMENTS) || '[]');
+      renderPayments(payments);
+    });
+}
+
+function renderVisits(items) {
+  const vb = document.getElementById('visitsBody');
+  if(!items || !items.length) {
+    vb.innerHTML = '<tr><td colspan="4" class="muted">Nenhuma visita registrada</td></tr>';
+  } else {
+    vb.innerHTML = items.map(i => `<tr>
+      <td>${fmt(i.ts)}</td>
+      <td><span class="badge">${i.page || 'landing'}</span></td>
+      <td>${i.ip || '127.0.0.1'}</td>
+      <td class="muted">${(i.ref || 'Direto').slice(0, 60)}</td>
+    </tr>`).join('');
   }
 }
 
-async function savePix(){
-  const fd = new FormData();
-  fd.append('action','set_pix');
-  fd.append('pix_key', document.getElementById('pixKey').value);
-  fd.append('pix_name', document.getElementById('pixName').value);
-  fd.append('pix_city', document.getElementById('pixCity').value);
-  const j = await fetch(API, {method:'POST', body:fd, credentials:'same-origin'}).then(r=>r.json());
-  const m = document.getElementById('pixMsg');
-  m.textContent = j.ok ? 'Salvo!' : (j.error||'Erro');
-  m.style.color = j.ok ? '#86efac' : '#f87171';
+function renderPayments(items) {
+  const pb = document.getElementById('payBody');
+  if(!items || !items.length) {
+    pb.innerHTML = '<tr><td colspan="5" class="muted">Nenhum pagamento registrado</td></tr>';
+  } else {
+    pb.innerHTML = items.map(i => {
+      const nomes = (i.participantes || []).map(x => x.nome || x.email || '').filter(Boolean).join(', ');
+      return `<tr>
+        <td>${fmt(i.ts)}</td>
+        <td><strong>${money(i.valor)}</strong></td>
+        <td>${i.qtd || '1'}</td>
+        <td class="muted">${nomes || 'Participante'}</td>
+        <td>${i.ip || '127.0.0.1'}</td>
+      </tr>`;
+    }).join('');
+  }
 }
 
-async function clearVisits(){
-  if(!confirm('Limpar todas as visitas?')) return;
-  await fetch(API+'?action=clear_visits', {credentials:'same-origin'});
+function savePix(){
+  const k = document.getElementById('pixKey').value.trim();
+  const n = document.getElementById('pixName').value.trim();
+  const c = document.getElementById('pixCity').value.trim();
+  const m = document.getElementById('pixMsg');
+
+  if (!k) {
+    m.textContent = 'Chave PIX não pode ser vazia';
+    m.style.color = '#f87171';
+    return;
+  }
+
+  localStorage.setItem(STORAGE_KEYS.PIX_KEY, k);
+  localStorage.setItem(STORAGE_KEYS.PIX_NAME, n || 'Running Land');
+  localStorage.setItem(STORAGE_KEYS.PIX_CITY, c || 'Campinas');
+
+  // Tenta sincronizar com API
+  const fd = new FormData();
+  fd.append('action', 'set_pix');
+  fd.append('pix_key', k);
+  fd.append('pix_name', n);
+  fd.append('pix_city', c);
+  fetch('/api.php', { method: 'POST', body: fd }).catch(() => {});
+
+  m.textContent = 'Chave salva com sucesso!';
+  m.style.color = '#86efac';
+}
+
+function clearVisits(){
+  if(!confirm('Deseja limpar o histórico de visitas?')) return;
+  localStorage.removeItem(STORAGE_KEYS.VISITS);
+  fetch('/api.php?action=clear_visits').catch(() => {});
   loadAll();
 }
 
-document.getElementById('pass').addEventListener('keydown', e=>{ if(e.key==='Enter') doLogin(); });
-loadAll();
+document.getElementById('pass').addEventListener('keydown', e => { if(e.key === 'Enter') doLogin(); });
+
+if (localStorage.getItem(STORAGE_KEYS.LOGGED)) {
+  document.getElementById('loginView').style.display = 'none';
+  document.getElementById('appView').style.display = 'block';
+  loadAll();
+}
 </script>
 </body>
 </html>
