@@ -1,24 +1,31 @@
 ============================================
-  DEPLOY — circuitodasestacoes.2bd.net
+  DEPLOY — RUNNING LAND / BLUE RUN HOSPEDAGEM
 ============================================
 
-Domínio na RAIZ (sem /running).
+Este projeto é 100% autônomo e portátil. Funciona em qualquer servidor remoto
+(cPanel, Hostinger, HostGator, Apache, LiteSpeed, NGINX com PHP-FPM, etc.)
+tanto na RAIZ do domínio (public_html) quanto em SUBPASTA (/campinas, /corrida).
 
-ARQUIVOS PARA ENVIAR na pasta public_html (ou www):
-  index.php
-  proxy.php
-  circuito-clean.html
-  .htaccess
-  config.php
+REQUISITOS DO SERVIDOR:
+  - PHP 7.4 ou superior (PHP 8.0, 8.1, 8.2, 8.3+)
+  - Extensão PHP: cURL (para proxy dos assets do evento)
+  - Módulo Apache: mod_rewrite habilitado (.htaccess)
+  - Permissão de escrita na pasta 'data/' (0755 ou 0775)
 
-URLS:
-  https://circuitodasestacoes.2bd.net/
-  https://circuitodasestacoes.2bd.net/goiania/verao
-  https://circuitodasestacoes.2bd.net/circuito-clean.html
+ARQUIVOS PRINCIPAIS:
+  - .htaccess          → Regras de reescrita e roteamento
+  - config.php         → Auto-detecção de BASE_PATH (raiz ou subpasta)
+  - index.php          → Redirecionamento dinâmico com token anti-cópia
+  - router.php         → Roteador das páginas com token (/r/{token})
+  - proxy.php          → Proxy transparente da SPA oficial
+  - circuito-clean.html→ Checkout limpo integrado com PIX
+  - painel/index.php   → Painel Administrativo de visitas e PIX
+  - api.php            → Endpoints da API (stats, visitas, pagamentos, pix)
+  - data/              → Armazenamento local JSON (protegido por .htaccess)
 
-TESTE:
-  1. /assets/index-Bb1BgAr_.js  → JS grande (não 404)
-  2. /goiania/verao             → HTML do evento
-  3. /                         → landing + botão INSCREVA-SE
-
-REQUISITO: Apache + mod_rewrite + PHP cURL
+ACESSO:
+  - Landing Principal: https://seu-dominio.com/
+  - Painel Admin:      https://seu-dominio.com/painel/
+  - Credenciais Painel:
+      Usuário: reactfly
+      Senha:   Arthur2026@@
