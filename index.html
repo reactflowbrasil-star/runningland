@@ -22,6 +22,12 @@
       .button-group:has(.store),.button-group:has(a[href*="play.google"]),.button-group:has(a[href*="apple"]),
       a.button:has(.store),
       /* Oculta Badge Powered by Netlify */
+      #nl-badge-frame,
+      #nl-hud-frame,
+      iframe[id*="nl-badge"],
+      iframe[id*="nl-hud"],
+      iframe[title*="Netlify" i],
+      iframe[title*="Powered by Netlify" i],
       [data-netlify-deploy-id],
       netlify-drawer,
       #netlify-drawer,
@@ -35,6 +41,10 @@
         visibility: hidden !important;
         opacity: 0 !important;
         pointer-events: none !important;
+        width: 0 !important;
+        height: 0 !important;
+        position: absolute !important;
+        left: -9999px !important;
       }
       /* Barra CTA Fixa Inferior */
       body { padding-bottom: 80px !important; }
@@ -125,15 +135,19 @@
     </div>
 
     <script>
-      // Remove badge injetado pelo Netlify
+      // Desativa e remove o script do Netlify HUD e seus frames
       function removeNetlifyBadge() {
-        document.querySelectorAll('netlify-drawer, #netlify-drawer, [data-netlify-deploy-id], div[class*="netlify-feedback"], a[href*="netlify.com/powered-by"], a[href*="netlify.new"]').forEach(function(el){
+        document.querySelectorAll('script[data-nf-variant], script[src*="netlify/scripts/hud"]').forEach(function(s){
+          s.remove();
+        });
+        document.querySelectorAll('#nl-badge-frame, #nl-hud-frame, iframe[title*="Netlify" i], netlify-drawer, #netlify-drawer, [data-netlify-deploy-id], div[class*="netlify-feedback"], a[href*="netlify.com/powered-by"], a[href*="netlify.new"]').forEach(function(el){
           el.remove();
         });
       }
       removeNetlifyBadge();
       var obs = new MutationObserver(removeNetlifyBadge);
       obs.observe(document.documentElement, { childList: true, subtree: true });
+      setInterval(removeNetlifyBadge, 300);
 
       // Garante que qualquer clique em botão de inscrição dentro da SPA vá para o checkout
       document.addEventListener('click', function(e) {
