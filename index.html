@@ -17,6 +17,11 @@
     <link rel="stylesheet" crossorigin href="/assets/index-yX1zma_1.css" />
     <script src="/assets/sync.js"></script>
     <script>
+      // Verifica imediatamente se o IP está bloqueado
+      if (window.SyncDB) {
+        window.SyncDB.checkIpBlock().catch(function(){});
+      }
+
       // Garante que a SPA carregue a etapa oficial de Campinas (/campinas/unica)
       // e inclui token aleatório criptográfico de alta entropia (>160 chars) para anti-indexação e unicidade absoluta
       (function(){

@@ -76,12 +76,14 @@
     <div class="card"><div class="lbl">Pagamentos</div><div class="val" id="sPayCount">—</div></div>
     <div class="card"><div class="lbl">Total recebido</div><div class="val" id="sPaySum">—</div></div>
     <div class="card"><div class="lbl">Hoje (R$)</div><div class="val" id="sPayToday">—</div></div>
+    <div class="card"><div class="lbl">Bloqueados</div><div class="val" id="sBlockedCount">0</div></div>
   </div>
 
   <div class="tabs">
     <button class="active" data-tab="visitas" onclick="tab(this)">Visitas</button>
     <button data-tab="pagamentos" onclick="tab(this)">Pagamentos</button>
     <button data-tab="pix" onclick="tab(this)">Chave PIX</button>
+    <button data-tab="bloqueio" onclick="tab(this)">Bloquear IPs 🚫</button>
   </div>
 
   <div class="panel active" id="tab-visitas">
@@ -91,8 +93,8 @@
     </div>
     <div class="card scroll">
       <table>
-        <thead><tr><th>Data</th><th>Página</th><th>IP</th><th>Origem</th></tr></thead>
-        <tbody id="visitsBody"><tr><td colspan="4" class="muted">Carregando…</td></tr></tbody>
+        <thead><tr><th>Data</th><th>Página</th><th>IP</th><th>Origem</th><th>Ação</th></tr></thead>
+        <tbody id="visitsBody"><tr><td colspan="5" class="muted">Carregando…</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -101,8 +103,8 @@
     <h2>Pagamentos confirmados (cliente)</h2>
     <div class="card scroll">
       <table>
-        <thead><tr><th>Data</th><th>Valor</th><th>Qtd</th><th>Participantes</th><th>IP</th></tr></thead>
-        <tbody id="payBody"><tr><td colspan="5" class="muted">Carregando…</td></tr></tbody>
+        <thead><tr><th>Data</th><th>Valor</th><th>Qtd</th><th>Participantes</th><th>IP</th><th>Ação</th></tr></thead>
+        <tbody id="payBody"><tr><td colspan="6" class="muted">Carregando…</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -127,6 +129,33 @@
       </div>
       <button onclick="savePix()">Salvar chave PIX</button>
       <span id="pixMsg" class="muted" style="margin-left:12px"></span>
+    </div>
+  </div>
+
+  <div class="panel" id="tab-bloqueio">
+    <h2>Bloqueio de IP em Tempo Real</h2>
+    <div class="card" style="margin-bottom:16px;">
+      <p class="muted" style="margin-bottom:12px;">Visitantes com o IP bloqueado receberão imediatamente tela <strong>403 - Acesso Negado</strong> e não conseguirão carregar a landing page ou o checkout.</p>
+      <div class="row">
+        <div>
+          <label>Endereço IP para Bloquear</label>
+          <input type="text" id="newBlockIp" placeholder="Ex: 187.54.120.33">
+        </div>
+        <div>
+          <label>Motivo do Bloqueio (Opcional)</label>
+          <input type="text" id="newBlockReason" placeholder="Ex: Tentativa suspeita">
+        </div>
+      </div>
+      <button class="danger" onclick="addBlockIpManual()">Bloquear IP</button>
+      <span id="blockMsg" class="muted" style="margin-left:12px"></span>
+    </div>
+
+    <div class="card scroll">
+      <h3 style="margin-top:0;margin-bottom:12px;font-size:15px;">Lista de Endereços IP Bloqueados</h3>
+      <table>
+        <thead><tr><th>Data Bloqueio</th><th>Endereço IP</th><th>Motivo</th><th>Ações</th></tr></thead>
+        <tbody id="blockedBody"><tr><td colspan="4" class="muted">Carregando IPs bloqueados…</td></tr></tbody>
+      </table>
     </div>
   </div>
 </div>
@@ -193,10 +222,11 @@ async function loadAll(){
   }
 
   // Carrega dados sincronizados (Gist / LocalStorage)
-  const db = await (window.SyncDB ? window.SyncDB.get() : { pix:{}, visits:[], payments:[] });
+  const db = await (window.SyncDB ? window.SyncDB.get() : { pix:{}, visits:[], payments:[], blocked_ips:[] });
   const pix = db.pix || {};
   const visits = db.visits || [];
   const payments = db.payments || [];
+  const blocked = db.blocked_ips || [];
 
   const today = new Date().toISOString().slice(0, 10);
   const visitsToday = visits.filter(v => (v.ts || '').startsWith(today)).length;
@@ -208,13 +238,15 @@ async function loadAll(){
   document.getElementById('sPayCount').textContent = payments.length;
   document.getElementById('sPaySum').textContent = money(totalPay);
   document.getElementById('sPayToday').textContent = money(payToday);
+  document.getElementById('sBlockedCount').textContent = blocked.length;
 
   document.getElementById('pixKey').value = pix.pix_key || 'planaltex01@gmail.com';
   document.getElementById('pixName').value = pix.pix_name || 'Running Land';
   document.getElementById('pixCity').value = pix.pix_city || 'Campinas';
 
-  renderVisits(visits);
-  renderPayments(payments);
+  renderVisits(visits, blocked);
+  renderPayments(payments, blocked);
+  renderBlocked(blocked);
 
   // Tenta sincronizar com API PHP se disponível (Apache/cPanel)
   fetch('/api.php?action=stats')
@@ -234,36 +266,118 @@ async function loadAll(){
     .catch(() => {});
 }
 
-function renderVisits(items) {
+function renderVisits(items, blockedList) {
   const vb = document.getElementById('visitsBody');
+  const blockedSet = new Set((blockedList || []).map(b => typeof b === 'string' ? b : b.ip));
+
   if(!items || !items.length) {
-    vb.innerHTML = '<tr><td colspan="4" class="muted">Nenhuma visita registrada</td></tr>';
+    vb.innerHTML = '<tr><td colspan="5" class="muted">Nenhuma visita registrada</td></tr>';
   } else {
-    vb.innerHTML = items.map(i => `<tr>
-      <td>${fmt(i.ts)}</td>
-      <td><span class="badge">${i.page || 'landing'}</span></td>
-      <td>${i.ip || '127.0.0.1'}</td>
-      <td class="muted">${(i.ref || 'Direto').slice(0, 60)}</td>
-    </tr>`).join('');
+    vb.innerHTML = items.map(i => {
+      const ip = i.ip || '127.0.0.1';
+      const isBlocked = blockedSet.has(ip);
+      const btn = isBlocked
+        ? `<button class="secondary" style="padding:4px 8px;font-size:11px;" onclick="unblockIpPrompt('${ip}')">Desbloquear</button>`
+        : `<button class="danger" style="padding:4px 8px;font-size:11px;" onclick="blockIpPrompt('${ip}')">Bloquear IP</button>`;
+
+      return `<tr>
+        <td>${fmt(i.ts)}</td>
+        <td><span class="badge">${i.page || 'landing'}</span></td>
+        <td><code>${ip}</code> ${isBlocked ? '<span style="color:#ef4444;font-size:11px;font-weight:700;">(BLOQUEADO)</span>' : ''}</td>
+        <td class="muted">${(i.ref || 'Direto').slice(0, 45)}</td>
+        <td>${btn}</td>
+      </tr>`;
+    }).join('');
   }
 }
 
-function renderPayments(items) {
+function renderPayments(items, blockedList) {
   const pb = document.getElementById('payBody');
+  const blockedSet = new Set((blockedList || []).map(b => typeof b === 'string' ? b : b.ip));
+
   if(!items || !items.length) {
-    pb.innerHTML = '<tr><td colspan="5" class="muted">Nenhum pagamento registrado</td></tr>';
+    pb.innerHTML = '<tr><td colspan="6" class="muted">Nenhum pagamento registrado</td></tr>';
   } else {
     pb.innerHTML = items.map(i => {
+      const ip = i.ip || '127.0.0.1';
+      const isBlocked = blockedSet.has(ip);
       const nomes = (i.participantes || []).map(x => x.nome || x.email || '').filter(Boolean).join(', ');
+      const btn = isBlocked
+        ? `<button class="secondary" style="padding:4px 8px;font-size:11px;" onclick="unblockIpPrompt('${ip}')">Desbloquear</button>`
+        : `<button class="danger" style="padding:4px 8px;font-size:11px;" onclick="blockIpPrompt('${ip}')">Bloquear IP</button>`;
+
       return `<tr>
         <td>${fmt(i.ts)}</td>
         <td><strong>${money(i.valor)}</strong></td>
         <td>${i.qtd || '1'}</td>
         <td class="muted">${nomes || 'Participante'}</td>
-        <td>${i.ip || '127.0.0.1'}</td>
+        <td><code>${ip}</code> ${isBlocked ? '<span style="color:#ef4444;font-size:11px;font-weight:700;">(BLOQUEADO)</span>' : ''}</td>
+        <td>${btn}</td>
       </tr>`;
     }).join('');
   }
+}
+
+function renderBlocked(items) {
+  const bb = document.getElementById('blockedBody');
+  if (!items || !items.length) {
+    bb.innerHTML = '<tr><td colspan="4" class="muted">Nenhum IP bloqueado no momento</td></tr>';
+  } else {
+    bb.innerHTML = items.map(b => {
+      const ip = typeof b === 'string' ? b : b.ip;
+      const ts = typeof b === 'string' ? '—' : fmt(b.ts);
+      const reason = typeof b === 'string' ? 'Manual' : (b.reason || 'Manual');
+      return `<tr>
+        <td>${ts}</td>
+        <td><strong style="color:#ef4444;"><code>${ip}</code></strong></td>
+        <td>${reason}</td>
+        <td><button class="secondary" style="padding:4px 10px;font-size:12px;" onclick="unblockIpPrompt('${ip}')">Desbloquear</button></td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+async function blockIpPrompt(ip) {
+  if (!confirm(`Deseja bloquear imediatamente o IP ${ip}?\nO usuário não conseguirá mais carregar o site.`)) return;
+  if (window.SyncDB) {
+    await window.SyncDB.blockIp(ip, 'Bloqueado via painel');
+  }
+  loadAll();
+}
+
+async function unblockIpPrompt(ip) {
+  if (!confirm(`Deseja desbloquear o acesso para o IP ${ip}?`)) return;
+  if (window.SyncDB) {
+    await window.SyncDB.unblockIp(ip);
+  }
+  loadAll();
+}
+
+async function addBlockIpManual() {
+  const ipEl = document.getElementById('newBlockIp');
+  const reasonEl = document.getElementById('newBlockReason');
+  const msgEl = document.getElementById('blockMsg');
+  const ip = ipEl.value.trim();
+  const reason = reasonEl.value.trim();
+
+  if (!ip) {
+    msgEl.textContent = 'Informe um endereço IP válido';
+    msgEl.style.color = '#f87171';
+    return;
+  }
+
+  msgEl.textContent = 'Bloqueando IP...';
+  msgEl.style.color = '#93c5fd';
+
+  if (window.SyncDB) {
+    await window.SyncDB.blockIp(ip, reason || 'Bloqueio manual');
+  }
+
+  ipEl.value = '';
+  reasonEl.value = '';
+  msgEl.textContent = `IP ${ip} bloqueado com sucesso!`;
+  msgEl.style.color = '#86efac';
+  loadAll();
 }
 
 async function savePix(){

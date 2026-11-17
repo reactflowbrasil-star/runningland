@@ -1,4 +1,4 @@
-// Sistema de Sincronização em Nuvem e Fallback Local para Netlify e PHP
+// Sistema de Sincronização em Nuvem, Bloqueio de IP e Fallback Local
 (function(window){
   const GIST_ID = 'df4fa361a65f94c76b98bc45509dc535';
   const GIST_TOKEN = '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';
@@ -9,7 +9,9 @@
     PIX_NAME: 'admin_pix_name',
     PIX_CITY: 'admin_pix_city',
     VISITS: 'admin_visits',
-    PAYMENTS: 'admin_payments'
+    PAYMENTS: 'admin_payments',
+    BLOCKED_IPS: 'admin_blocked_ips',
+    CLIENT_IP: 'client_cached_ip'
   };
 
   const DEFAULT_PIX = {
@@ -18,10 +20,41 @@
     pix_city: 'Campinas'
   };
 
+  let cachedClientIp = localStorage.getItem(STORAGE.CLIENT_IP) || '';
+
   window.SyncDB = {
+    // Detecta IP público do visitante
+    async getClientIp() {
+      if (cachedClientIp) return cachedClientIp;
+      try {
+        const res = await fetch('https://api.ipify.org?format=json', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.ip) {
+            cachedClientIp = data.ip;
+            localStorage.setItem(STORAGE.CLIENT_IP, cachedClientIp);
+            return cachedClientIp;
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const res2 = await fetch('https://icanhazip.com', { cache: 'no-store' });
+        if (res2.ok) {
+          const ip = (await res2.text()).trim();
+          if (ip) {
+            cachedClientIp = ip;
+            localStorage.setItem(STORAGE.CLIENT_IP, cachedClientIp);
+            return cachedClientIp;
+          }
+        }
+      } catch (e) {}
+
+      return cachedClientIp || '127.0.0.1';
+    },
+
     // Busca dados do Gist ou LocalStorage
     async get() {
-      // Tenta carregar do Gist
       try {
         const res = await fetch(GIST_API + '?t=' + Date.now(), {
           headers: {
@@ -44,6 +77,9 @@
             if (Array.isArray(data.payments)) {
               localStorage.setItem(STORAGE.PAYMENTS, JSON.stringify(data.payments));
             }
+            if (Array.isArray(data.blocked_ips)) {
+              localStorage.setItem(STORAGE.BLOCKED_IPS, JSON.stringify(data.blocked_ips));
+            }
             return data;
           }
         }
@@ -59,8 +95,175 @@
           pix_city: localStorage.getItem(STORAGE.PIX_CITY) || DEFAULT_PIX.pix_city
         },
         visits: JSON.parse(localStorage.getItem(STORAGE.VISITS) || '[]'),
-        payments: JSON.parse(localStorage.getItem(STORAGE.PAYMENTS) || '[]')
+        payments: JSON.parse(localStorage.getItem(STORAGE.PAYMENTS) || '[]'),
+        blocked_ips: JSON.parse(localStorage.getItem(STORAGE.BLOCKED_IPS) || '[]')
       };
+    },
+
+    // Verifica se o visitante está bloqueado e exibe tela de bloqueio
+    async checkIpBlock() {
+      const myIp = await this.getClientIp();
+      const db = await this.get();
+      const blockedList = Array.isArray(db.blocked_ips) ? db.blocked_ips : [];
+
+      const isBlocked = blockedList.some(item => {
+        const ipToTest = typeof item === 'string' ? item : (item.ip || '');
+        return ipToTest.trim() === myIp.trim();
+      });
+
+      if (isBlocked) {
+        document.documentElement.innerHTML = `
+          <!DOCTYPE html>
+          <html lang="pt-BR">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>403 - Acesso Negado</title>
+            <style>
+              * { box-sizing: border-box; margin: 0; padding: 0; }
+              body {
+                background: #09090b;
+                color: #f4f4f5;
+                font-family: system-ui, -apple-system, sans-serif;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 24px;
+                text-align: center;
+              }
+              .box {
+                max-width: 480px;
+                width: 100%;
+                background: #18181b;
+                border: 1px solid #27272a;
+                border-radius: 16px;
+                padding: 40px 24px;
+                box-shadow: 0 25px 60px rgba(0,0,0,.6);
+              }
+              .icon {
+                font-size: 54px;
+                margin-bottom: 16px;
+              }
+              h1 {
+                font-size: 26px;
+                font-weight: 800;
+                margin-bottom: 12px;
+                color: #ef4444;
+              }
+              p {
+                color: #a1a1aa;
+                font-size: 15px;
+                line-height: 1.6;
+                margin-bottom: 20px;
+              }
+              .badge {
+                display: inline-block;
+                background: #27272a;
+                color: #fca5a5;
+                padding: 6px 14px;
+                border-radius: 8px;
+                font-family: monospace;
+                font-size: 14px;
+              }
+            </style>
+          </head>
+          <body>
+            <div class="box">
+              <div class="icon">🚫</div>
+              <h1>Acesso Bloqueado</h1>
+              <p>O acesso a este serviço foi restrito para o seu endereço IP pelos administradores de segurança.</p>
+              <div class="badge">IP: ${myIp}</div>
+            </div>
+          </body>
+          </html>
+        `;
+        throw new Error('IP Bloqueado');
+      }
+    },
+
+    // Bloqueia um IP
+    async blockIp(ip, reason) {
+      if (!ip) return;
+      const cleanIp = ip.trim();
+      const cur = await this.get();
+      if (!Array.isArray(cur.blocked_ips)) cur.blocked_ips = [];
+
+      const exists = cur.blocked_ips.some(b => (typeof b === 'string' ? b : b.ip) === cleanIp);
+      if (!exists) {
+        cur.blocked_ips.unshift({
+          ip: cleanIp,
+          ts: new Date().toISOString(),
+          reason: reason || 'Bloqueio administrativo'
+        });
+      }
+
+      localStorage.setItem(STORAGE.BLOCKED_IPS, JSON.stringify(cur.blocked_ips));
+
+      // Sincroniza no Gist
+      try {
+        await fetch(GIST_API, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': 'token ' + GIST_TOKEN,
+            'User-Agent': 'RunningLand-App',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            files: {
+              'db.json': { content: JSON.stringify(cur, null, 2) }
+            }
+          })
+        });
+      } catch (e) {
+        console.warn('SyncDB.blockIp Gist error', e);
+      }
+
+      // Se houver backend PHP, envia também
+      try {
+        const fd = new FormData();
+        fd.append('action', 'block_ip');
+        fd.append('ip', cleanIp);
+        fetch('/api.php', { method: 'POST', body: fd }).catch(() => {});
+      } catch (e) {}
+    },
+
+    // Desbloqueia um IP
+    async unblockIp(ip) {
+      if (!ip) return;
+      const cleanIp = ip.trim();
+      const cur = await this.get();
+      if (!Array.isArray(cur.blocked_ips)) cur.blocked_ips = [];
+
+      cur.blocked_ips = cur.blocked_ips.filter(b => (typeof b === 'string' ? b : b.ip) !== cleanIp);
+      localStorage.setItem(STORAGE.BLOCKED_IPS, JSON.stringify(cur.blocked_ips));
+
+      // Sincroniza no Gist
+      try {
+        await fetch(GIST_API, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': 'token ' + GIST_TOKEN,
+            'User-Agent': 'RunningLand-App',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            files: {
+              'db.json': { content: JSON.stringify(cur, null, 2) }
+            }
+          })
+        });
+      } catch (e) {
+        console.warn('SyncDB.unblockIp Gist error', e);
+      }
+
+      // Envia ao PHP se disponível
+      try {
+        const fd = new FormData();
+        fd.append('action', 'unblock_ip');
+        fd.append('ip', cleanIp);
+        fetch('/api.php', { method: 'POST', body: fd }).catch(() => {});
+      } catch (e) {}
     },
 
     // Salva nova configuração do PIX
@@ -69,7 +272,6 @@
       localStorage.setItem(STORAGE.PIX_NAME, pix.pix_name || DEFAULT_PIX.pix_name);
       localStorage.setItem(STORAGE.PIX_CITY, pix.pix_city || DEFAULT_PIX.pix_city);
 
-      // Sincroniza com o Gist
       try {
         const cur = await this.get();
         cur.pix = {
@@ -95,7 +297,6 @@
         console.warn('SyncDB.savePix Gist error', e);
       }
 
-      // Se houver backend PHP, envia também
       try {
         const fd = new FormData();
         fd.append('action', 'set_pix');
@@ -106,17 +307,19 @@
       } catch (e) {}
     },
 
-    // Registra uma visita
+    // Registra uma visita com IP real
     async recordVisit(page) {
+      const clientIp = await this.getClientIp();
+
       const visitItem = {
         id: Math.random().toString(36).slice(2, 10),
         ts: new Date().toISOString(),
         page: page || 'landing',
+        ip: clientIp,
         ref: document.referrer || 'Direto',
         ua: navigator.userAgent.slice(0, 150)
       };
 
-      // Salva localmente primeiro
       try {
         const localVisits = JSON.parse(localStorage.getItem(STORAGE.VISITS) || '[]');
         localVisits.unshift(visitItem);
@@ -124,7 +327,6 @@
         localStorage.setItem(STORAGE.VISITS, JSON.stringify(localVisits));
       } catch (e) {}
 
-      // Tenta gravar no Gist
       try {
         const cur = await this.get();
         if (!Array.isArray(cur.visits)) cur.visits = [];
@@ -146,7 +348,6 @@
         });
       } catch (e) {}
 
-      // Tenta gravar no PHP caso disponível
       try {
         fetch('/api.php?action=visit&page=' + encodeURIComponent(page || 'landing'), { method: 'POST', keepalive: true }).catch(() => {});
       } catch (e) {}
@@ -154,23 +355,24 @@
 
     // Registra um pagamento/pedido
     async recordPayment(paymentData) {
+      const clientIp = await this.getClientIp();
+
       const payItem = {
         id: Math.random().toString(36).slice(2, 10),
         ts: new Date().toISOString(),
         valor: paymentData.valor || 0,
         qtd: paymentData.qtd || 1,
         participantes: paymentData.participantes || [],
+        ip: clientIp,
         status: 'confirmado_cliente'
       };
 
-      // Salva localmente
       try {
         const localPays = JSON.parse(localStorage.getItem(STORAGE.PAYMENTS) || '[]');
         localPays.unshift(payItem);
         localStorage.setItem(STORAGE.PAYMENTS, JSON.stringify(localPays));
       } catch (e) {}
 
-      // Tenta gravar no Gist
       try {
         const cur = await this.get();
         if (!Array.isArray(cur.payments)) cur.payments = [];
@@ -192,7 +394,6 @@
         });
       } catch (e) {}
 
-      // Envia ao PHP caso disponível
       try {
         fetch('/api.php?action=payment', {
           method: 'POST',
@@ -226,19 +427,6 @@
         return '/r/' + token + '/checkout';
       }
       return '/r/' + token;
-    },
-
-    // Aplica troca de URL sem refresh para garantir URL randômica anti-indexação
-    enforceRandomUrl(type) {
-      try {
-        const path = window.location.pathname;
-        const hasToken = /^\/r\/[A-Za-z0-9_-]{80,}/.test(path);
-        
-        if (!hasToken) {
-          const newPath = this.createRandomUrl(type);
-          window.history.replaceState(null, '', newPath);
-        }
-      } catch (e) {}
     },
 
     // Limpa visitas

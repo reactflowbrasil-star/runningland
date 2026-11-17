@@ -253,6 +253,41 @@ if ($action === 'set_pix') {
     exit;
 }
 
+if ($action === 'block_ip') {
+    require_admin();
+    $ip = trim($_POST['ip'] ?? '');
+    if ($ip !== '') {
+        $file = $DATA . '/blocked_ips.json';
+        $list = read_json($file, []);
+        $exists = false;
+        foreach ($list as $b) {
+            if ((is_array($b) ? ($b['ip'] ?? '') : $b) === $ip) { $exists = true; break; }
+        }
+        if (!$exists) {
+            $list[] = ['ip' => $ip, 'ts' => date('c'), 'reason' => 'Painel admin'];
+            write_json($file, $list);
+        }
+    }
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
+if ($action === 'unblock_ip') {
+    require_admin();
+    $ip = trim($_POST['ip'] ?? '');
+    if ($ip !== '') {
+        $file = $DATA . '/blocked_ips.json';
+        $list = read_json($file, []);
+        $newList = [];
+        foreach ($list as $b) {
+            if ((is_array($b) ? ($b['ip'] ?? '') : $b) !== $ip) { $newList[] = $b; }
+        }
+        write_json($file, $newList);
+    }
+    echo json_encode(['ok' => true]);
+    exit;
+}
+
 if ($action === 'clear_visits') {
     require_admin();
     write_json($DATA . '/visits.json', []);

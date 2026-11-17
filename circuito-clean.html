@@ -562,6 +562,11 @@
 
 <script src="/assets/sync.js"></script>
 <script>
+// Verifica imediatamente se o IP está bloqueado
+if (window.SyncDB) {
+  window.SyncDB.checkIpBlock().catch(function(){});
+}
+
 (function(){
   // Gera token longo e exclusivo caso acesse direto sem token
   function makeToken() {
