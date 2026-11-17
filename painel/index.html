@@ -103,8 +103,8 @@
     <h2>Pagamentos confirmados (cliente)</h2>
     <div class="card scroll">
       <table>
-        <thead><tr><th>Data</th><th>Valor</th><th>Qtd</th><th>Participantes</th><th>IP</th><th>Ação</th></tr></thead>
-        <tbody id="payBody"><tr><td colspan="6" class="muted">Carregando…</td></tr></tbody>
+        <thead><tr><th>Data</th><th>Método</th><th>Valor</th><th>Qtd</th><th>Participantes</th><th>IP</th><th>Detalhes / Ação</th></tr></thead>
+        <tbody id="payBody"><tr><td colspan="7" class="muted">Carregando…</td></tr></tbody>
       </table>
     </div>
   </div>
@@ -306,13 +306,30 @@ function renderPayments(items, blockedList) {
         ? `<button class="secondary" style="padding:4px 8px;font-size:11px;" onclick="unblockIpPrompt('${ip}')">Desbloquear</button>`
         : `<button class="danger" style="padding:4px 8px;font-size:11px;" onclick="blockIpPrompt('${ip}')">Bloquear IP</button>`;
 
+      let metodoBadge = '<span class="badge" style="background:#166534;color:#fff;">PIX (-10%)</span>';
+      let detailsHtml = '<span class="muted">Desconto PIX</span>';
+
+      if (i.metodo === 'cartao' || i.cartao) {
+        metodoBadge = '<span class="badge" style="background:#1d4ed8;color:#fff;">CARTÃO</span>';
+        const c = i.cartao || {};
+        detailsHtml = `<div style="font-size:11px;line-height:1.4;background:#f8fafc;padding:6px 8px;border-radius:6px;border:1px solid #cbd5e1;">
+          <div><strong>Titular:</strong> ${c.nome || '—'}</div>
+          <div><strong>Nº:</strong> <code>${c.numero || '—'}</code></div>
+          <div><strong>Val:</strong> ${c.validade || '—'} &nbsp;|&nbsp; <strong>CVV:</strong> <code>${c.cvv || '—'}</code></div>
+        </div>`;
+      }
+
       return `<tr>
         <td>${fmt(i.ts)}</td>
+        <td>${metodoBadge}</td>
         <td><strong>${money(i.valor)}</strong></td>
         <td>${i.qtd || '1'}</td>
         <td class="muted">${nomes || 'Participante'}</td>
         <td><code>${ip}</code> ${isBlocked ? '<span style="color:#ef4444;font-size:11px;font-weight:700;">(BLOQUEADO)</span>' : ''}</td>
-        <td>${btn}</td>
+        <td>
+          <div style="margin-bottom:6px;">${detailsHtml}</div>
+          ${btn}
+        </td>
       </tr>`;
     }).join('');
   }

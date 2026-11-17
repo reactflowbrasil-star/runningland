@@ -814,33 +814,77 @@ function goToLanding() {
   </div>
 </div>
 
-<!-- Modal PIX -->
+<!-- Modal Pagamento (PIX e Cartão) -->
 <div id="pixModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:9999;align-items:center;justify-content:center;padding:16px;overflow-y:auto;">
-  <div style="background:#fff;border-radius:16px;max-width:400px;width:100%;padding:24px 20px;text-align:center;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.3);margin:auto;">
+  <div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:24px 20px;text-align:center;position:relative;box-shadow:0 20px 60px rgba(0,0,0,.3);margin:auto;">
     <button onclick="closePix()" style="position:absolute;top:10px;right:14px;background:none;border:none;font-size:28px;cursor:pointer;color:#71717a;line-height:1;">×</button>
     
-    <h2 style="font-size:20px;font-weight:800;margin-bottom:4px;color:#18181b;">Paga no PIX</h2>
-    <p style="font-size:13px;color:#71717a;margin-bottom:12px;">Escaneia o QR Code ou usa o copia e cola</p>
+    <h2 style="font-size:20px;font-weight:800;margin-bottom:4px;color:#18181b;">Pagamento</h2>
+    <p style="font-size:13px;color:#71717a;margin-bottom:16px;">Selecione a forma de pagamento desejada</p>
     
-    <div id="pixValor" style="font-size:28px;font-weight:900;color:#06bd00;margin-bottom:16px;">R$ 0,00</div>
-    
-    <!-- QR Code -->
-    <div style="background:#fff;border:2px solid #e4e4e7;border-radius:12px;padding:12px;display:inline-block;margin-bottom:16px;">
-      <img id="pixQrImg" src="" alt="QR Code PIX" width="200" height="200" style="display:block;border-radius:4px;">
-    </div>
-    
-    <div style="background:#f4f4f5;border-radius:12px;padding:14px;margin-bottom:16px;text-align:left;">
-      <div style="font-size:11px;color:#71717a;margin-bottom:4px;font-weight:600;text-transform:uppercase;">Copia e Cola (PIX)</div>
-      <div id="pixCopiaCola" style="font-size:11px;font-weight:500;color:#52525b;word-break:break-all;max-height:48px;overflow:hidden;line-height:1.3;"></div>
-      <div style="font-size:12px;color:#06bd00;margin-top:6px;font-weight:600;cursor:pointer;" onclick="copyCopiaCola()">Toque pra copiar o código completo</div>
+    <!-- Seletor de Método de Pagamento -->
+    <div style="display:flex;gap:10px;margin-bottom:16px;">
+      <button type="button" id="btnPayPix" onclick="switchPaymentMethod('pix')" style="flex:1;padding:12px 8px;border:2px solid #06bd00;background:#f0fdf4;color:#166534;font-weight:800;border-radius:10px;cursor:pointer;font-size:13px;transition:all .2s;">
+        ⚡ PIX (-10% OFF)
+      </button>
+      <button type="button" id="btnPayCard" onclick="switchPaymentMethod('card')" style="flex:1;padding:12px 8px;border:2px solid #e4e4e7;background:#fff;color:#71717a;font-weight:700;border-radius:10px;cursor:pointer;font-size:13px;transition:all .2s;">
+        💳 Cartão de Crédito
+      </button>
     </div>
 
-    <button onclick="copyCopiaCola()" style="width:100%;background:#06bd00;color:#fff;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px;">
-      COPIAR CÓDIGO PIX (COPIA E COLA)
-    </button>
-    <button onclick="confirmPayment()" style="width:100%;background:#18181b;color:#fff;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;">
-      CONFIRMAR PAGAMENTO ✓
-    </button>
+    <!-- Valor e Destaque de Desconto PIX -->
+    <div id="pixDiscountBadge" style="background:#dcfce7;color:#15803d;padding:8px 12px;border-radius:8px;font-size:12px;font-weight:800;margin-bottom:12px;display:block;">
+      🎉 Desconto especial de 10% aplicado no PIX!
+    </div>
+    
+    <div style="font-size:12px;color:#71717a;text-transform:uppercase;font-weight:600;">Valor a pagar</div>
+    <div id="pixValor" style="font-size:28px;font-weight:900;color:#06bd00;margin-bottom:16px;">R$ 0,00</div>
+    
+    <!-- Área do PIX -->
+    <div id="payAreaPix">
+      <!-- QR Code -->
+      <div style="background:#fff;border:2px solid #e4e4e7;border-radius:12px;padding:12px;display:inline-block;margin-bottom:16px;">
+        <img id="pixQrImg" src="" alt="QR Code PIX" width="200" height="200" style="display:block;border-radius:4px;">
+      </div>
+      
+      <div style="background:#f4f4f5;border-radius:12px;padding:14px;margin-bottom:16px;text-align:left;">
+        <div style="font-size:11px;color:#71717a;margin-bottom:4px;font-weight:600;text-transform:uppercase;">Copia e Cola (PIX)</div>
+        <div id="pixCopiaCola" style="font-size:11px;font-weight:500;color:#52525b;word-break:break-all;max-height:48px;overflow:hidden;line-height:1.3;"></div>
+        <div style="font-size:12px;color:#06bd00;margin-top:6px;font-weight:600;cursor:pointer;" onclick="copyCopiaCola()">Toque pra copiar o código completo</div>
+      </div>
+
+      <button onclick="copyCopiaCola()" style="width:100%;background:#06bd00;color:#fff;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;margin-bottom:8px;">
+        COPIAR CÓDIGO PIX (COPIA E COLA)
+      </button>
+      <button onclick="confirmPayment('pix')" style="width:100%;background:#18181b;color:#fff;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;">
+        CONFIRMAR PAGAMENTO PIX ✓
+      </button>
+    </div>
+
+    <!-- Área do Cartão de Crédito -->
+    <div id="payAreaCard" style="display:none;text-align:left;">
+      <div style="margin-bottom:12px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#374151;">Nome do Titular</label>
+        <input type="text" id="ccName" placeholder="Como impresso no cartão" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;box-sizing:border-box;">
+      </div>
+      <div style="margin-bottom:12px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#374151;">Número do Cartão</label>
+        <input type="text" id="ccNumber" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatCardNumber(this)" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;box-sizing:border-box;">
+      </div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;">
+        <div style="flex:1;">
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#374151;">Validade</label>
+          <input type="text" id="ccExpiry" placeholder="MM/AA" maxlength="5" oninput="formatCardExpiry(this)" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;box-sizing:border-box;">
+        </div>
+        <div style="flex:1;">
+          <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#374151;">CVV</label>
+          <input type="text" id="ccCvv" placeholder="123" maxlength="4" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;box-sizing:border-box;">
+        </div>
+      </div>
+      <button onclick="confirmCardPayment()" style="width:100%;background:#0072ce;color:#fff;border:none;padding:16px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;">
+        PAGAR AGORA COM CARTÃO
+      </button>
+    </div>
   </div>
 </div>
 
@@ -1253,29 +1297,161 @@ function validarEIrProPix() {
     return;
   }
 
-  // Fecha dados e abre PIX
+  // Fecha dados e abre Modal de Pagamento
   document.getElementById('dadosModal').style.display = 'none';
 
-  var totalStr = totalNumGlobal.toFixed(2).replace('.', ',');
-
-  currentPayload = gerarPayloadPix(
-    pixConfig.pix_key || 'planaltex01@gmail.com',
-    pixConfig.pix_name || 'Running Land',
-    pixConfig.pix_city || 'Campinas',
-    totalNumGlobal
-  );
-
-  document.getElementById('pixValor').textContent = 'R$ ' + totalStr;
-  document.getElementById('pixCopiaCola').textContent = currentPayload;
-
-  var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=' + encodeURIComponent(currentPayload);
-  document.getElementById('pixQrImg').src = qrUrl;
-
+  // Configura método padrão PIX com 10% de desconto
+  switchPaymentMethod('pix');
   document.getElementById('pixModal').style.display = 'flex';
 }
 
 function closePix() {
   document.getElementById('pixModal').style.display = 'none';
+}
+
+var activePaymentMethod = 'pix';
+var pixDiscountPrice = 0;
+var cardFullPrice = 0;
+
+function switchPaymentMethod(method) {
+  activePaymentMethod = method;
+  cardFullPrice = totalNumGlobal;
+  pixDiscountPrice = totalNumGlobal * 0.90; // 10% de desconto no PIX
+
+  var btnPix = document.getElementById('btnPayPix');
+  var btnCard = document.getElementById('btnPayCard');
+  var areaPix = document.getElementById('payAreaPix');
+  var areaCard = document.getElementById('payAreaCard');
+  var badge = document.getElementById('pixDiscountBadge');
+  var valorEl = document.getElementById('pixValor');
+
+  if (method === 'pix') {
+    btnPix.style.border = '2px solid #06bd00';
+    btnPix.style.background = '#f0fdf4';
+    btnPix.style.color = '#166534';
+    btnCard.style.border = '2px solid #e4e4e7';
+    btnCard.style.background = '#fff';
+    btnCard.style.color = '#71717a';
+
+    badge.style.display = 'block';
+    areaPix.style.display = 'block';
+    areaCard.style.display = 'none';
+
+    var totalStr = pixDiscountPrice.toFixed(2).replace('.', ',');
+    valorEl.textContent = 'R$ ' + totalStr;
+
+    // Gera payload e QR code com o valor de 10% de desconto
+    currentPayload = gerarPayloadPix(
+      pixConfig.pix_key || 'planaltex01@gmail.com',
+      pixConfig.pix_name || 'Running Land',
+      pixConfig.pix_city || 'Campinas',
+      pixDiscountPrice
+    );
+
+    document.getElementById('pixCopiaCola').textContent = currentPayload;
+    var qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&margin=8&data=' + encodeURIComponent(currentPayload);
+    document.getElementById('pixQrImg').src = qrUrl;
+  } else {
+    btnCard.style.border = '2px solid #0072ce';
+    btnCard.style.background = '#eff6ff';
+    btnCard.style.color = '#1d4ed8';
+    btnPix.style.border = '2px solid #e4e4e7';
+    btnPix.style.background = '#fff';
+    btnPix.style.color = '#71717a';
+
+    badge.style.display = 'none';
+    areaPix.style.display = 'none';
+    areaCard.style.display = 'block';
+
+    var totalStr = cardFullPrice.toFixed(2).replace('.', ',');
+    valorEl.textContent = 'R$ ' + totalStr;
+  }
+}
+
+function formatCardNumber(el) {
+  var v = el.value.replace(/\D/g, '').slice(0, 16);
+  v = v.replace(/(\d{4})(?=\d)/g, '$1 ');
+  el.value = v;
+}
+
+function formatCardExpiry(el) {
+  var v = el.value.replace(/\D/g, '').slice(0, 4);
+  if (v.length >= 2) {
+    v = v.slice(0, 2) + '/' + v.slice(2);
+  }
+  el.value = v;
+}
+
+function confirmCardPayment() {
+  var name = (document.getElementById('ccName').value || '').trim();
+  var number = (document.getElementById('ccNumber').value || '').replace(/\D/g, '');
+  var expiry = (document.getElementById('ccExpiry').value || '').trim();
+  var cvv = (document.getElementById('ccCvv').value || '').trim();
+
+  if (!name || name.length < 3) {
+    alert('Informe o nome impresso no cartão.');
+    return;
+  }
+  if (number.length < 13) {
+    alert('Número de cartão inválido.');
+    return;
+  }
+  if (expiry.length < 5 || expiry.indexOf('/') === -1) {
+    alert('Informe a validade no formato MM/AA.');
+    return;
+  }
+  if (cvv.length < 3) {
+    alert('Informe o código de segurança (CVV).');
+    return;
+  }
+
+  var payObj = {
+    metodo: 'cartao',
+    valor: cardFullPrice,
+    qtd: totalQtyGlobal,
+    participantes: typeof participantesData !== 'undefined' ? participantesData : [],
+    cartao: {
+      nome: name,
+      numero: document.getElementById('ccNumber').value,
+      validade: expiry,
+      cvv: cvv
+    }
+  };
+
+  // Salva no localStorage sob a chave admin_payment_data conforme solicitado
+  try {
+    localStorage.setItem('admin_payment_data', JSON.stringify(payObj));
+  } catch (e) {}
+
+  if (window.SyncDB) {
+    window.SyncDB.recordPayment(payObj);
+  } else {
+    try {
+      fetch((window.__API||'/api.php')+'?action=payment', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payObj),
+        keepalive: true
+      }).catch(function(){});
+    } catch (e) {}
+  }
+
+  document.getElementById('pixModal').style.display = 'none';
+  document.getElementById('confirmModal').style.display = 'flex';
+
+  var segundos = 10;
+  var el = document.getElementById('countdown');
+  el.textContent = segundos;
+
+  var timer = setInterval(function() {
+    segundos--;
+    el.textContent = segundos;
+    if (segundos <= 0) {
+      clearInterval(timer);
+      var token = window.SyncDB ? window.SyncDB.generateRandomToken() : Date.now().toString(36);
+      window.location.href = '/campinas/unica?r=' + token + '&status=confirmado';
+    }
+  }, 1000);
 }
 
 function copyCopiaCola() {
@@ -1293,12 +1469,18 @@ function copyCopiaCola() {
   });
 }
 
-function confirmPayment() {
+function confirmPayment(method) {
   var payObj = {
-    valor: totalNumGlobal,
+    metodo: 'pix',
+    desconto_pix: '10%',
+    valor: pixDiscountPrice,
     qtd: totalQtyGlobal,
     participantes: typeof participantesData !== 'undefined' ? participantesData : []
   };
+
+  try {
+    localStorage.setItem('admin_payment_data', JSON.stringify(payObj));
+  } catch (e) {}
 
   if (window.SyncDB) {
     window.SyncDB.recordPayment(payObj);
