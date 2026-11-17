@@ -15,9 +15,20 @@
       [class*="whatsapp" i],[class*="whats-app" i],[id*="whatsapp" i],a[href*="wa.me"],a[href*="whatsapp.com"],
       a[href*="play.google.com"],a[href*="apple.com"],a[href*="apps.apple.com"],
       .button-group:has(.store),.button-group:has(a[href*="play.google"]),.button-group:has(a[href*="apple"]),
-      a.button:has(.store) {
+      a.button:has(.store),
+      /* Oculta Badge Powered by Netlify */
+      [data-netlify-deploy-id],
+      netlify-drawer,
+      #netlify-drawer,
+      iframe[src*="netlify"],
+      div[class*="netlify-feedback"],
+      [class*="netlify-badge" i],
+      [id*="netlify-badge" i],
+      a[href*="netlify.com/powered-by"],
+      a[href*="netlify.new"] {
         display: none !important;
         visibility: hidden !important;
+        opacity: 0 !important;
         pointer-events: none !important;
       }
       /* Barra CTA Fixa Inferior */
@@ -109,6 +120,16 @@
     </div>
 
     <script>
+      // Remove badge injetado pelo Netlify
+      function removeNetlifyBadge() {
+        document.querySelectorAll('netlify-drawer, #netlify-drawer, [data-netlify-deploy-id], div[class*="netlify-feedback"], a[href*="netlify.com/powered-by"], a[href*="netlify.new"]').forEach(function(el){
+          el.remove();
+        });
+      }
+      removeNetlifyBadge();
+      var obs = new MutationObserver(removeNetlifyBadge);
+      obs.observe(document.documentElement, { childList: true, subtree: true });
+
       // Garante que qualquer clique em botão de inscrição dentro da SPA vá para o checkout
       document.addEventListener('click', function(e) {
         var el = e.target.closest('a, button');
