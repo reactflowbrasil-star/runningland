@@ -17,7 +17,8 @@
     <link rel="stylesheet" crossorigin href="/assets/index-yX1zma_1.css" />
     <script src="/assets/sync.js"></script>
     <script>
-      // Gera URL aleatória e exclusiva de alta entropia (>160 caracteres) se não possuir
+      // Garante que a SPA carregue a etapa oficial de Campinas (/campinas/unica)
+      // e inclui token aleatório criptográfico de alta entropia (>160 chars) para anti-indexação e unicidade absoluta
       (function(){
         function makeToken() {
           var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -30,11 +31,8 @@
           return s.slice(0, 176);
         }
 
-        var path = location.pathname;
-        if (!/^\/r\/[A-Za-z0-9_-]{80,}/.test(path)) {
-          var randUrl = '/r/' + makeToken();
-          window.history.replaceState(null, '', randUrl);
-        }
+        var token = makeToken();
+        window.history.replaceState(null, '', '/campinas/unica?r=' + token);
       })();
     </script>
     <style id="hide-lp-cta">
