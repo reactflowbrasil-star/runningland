@@ -1,0 +1,24 @@
+DirectoryIndex index.php index.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+
+  # Painel (fixo, não randomizado)
+  RewriteRule ^painel/?$ painel/index.php [L]
+  RewriteRule ^painel/(.*)$ painel/$1 [L]
+
+  # URLs randomizadas longas
+  RewriteRule ^r/([A-Za-z0-9]{150,200})(.*)$ router.php [L,QSA]
+
+  # Arquivos reais
+  RewriteCond %{REQUEST_FILENAME} -f [OR]
+  RewriteCond %{REQUEST_FILENAME} -d
+  RewriteRule ^ - [L]
+
+  # Proxy SPA
+  RewriteRule ^assets/(.*)$ proxy.php?path=/assets/$1 [L,QSA]
+  RewriteRule ^campinas/(.*)$ proxy.php?path=/campinas/$1 [L,QSA]
+  RewriteRule ^goiania/(.*)$ proxy.php?path=/goiania/$1 [L,QSA]
+  RewriteRule ^hotsites/(.*)$ proxy.php?path=/hotsites/$1 [L,QSA]
+</IfModule>

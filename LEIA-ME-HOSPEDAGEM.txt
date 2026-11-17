@@ -1,0 +1,24 @@
+============================================
+  DEPLOY — circuitodasestacoes.2bd.net
+============================================
+
+Domínio na RAIZ (sem /running).
+
+ARQUIVOS PARA ENVIAR na pasta public_html (ou www):
+  index.php
+  proxy.php
+  circuito-clean.html
+  .htaccess
+  config.php
+
+URLS:
+  https://circuitodasestacoes.2bd.net/
+  https://circuitodasestacoes.2bd.net/goiania/verao
+  https://circuitodasestacoes.2bd.net/circuito-clean.html
+
+TESTE:
+  1. /assets/index-Bb1BgAr_.js  → JS grande (não 404)
+  2. /goiania/verao             → HTML do evento
+  3. /                         → landing + botão INSCREVA-SE
+
+REQUISITO: Apache + mod_rewrite + PHP cURL

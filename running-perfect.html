@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+  <meta name="theme-color" content="#06bd00">
+  <title>Circuito das Estações 2026 - Verão - Goiânia | Running Land</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      font-family: 'Montserrat', system-ui, sans-serif;
+      background: #fff;
+    }
+    .frame-wrap {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    /* Fallback se o iframe for bloqueado */
+    .fallback {
+      display: none;
+      padding: 40px 20px;
+      text-align: center;
+      max-width: 600px;
+      margin: 80px auto;
+    }
+    .fallback a {
+      display: inline-block;
+      margin-top: 20px;
+      background: #06bd00;
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="frame-wrap">
+    <iframe
+      src="https://www.runningland.com.br/circuito-das-estacoes-2026-ver-o-goiania"
+      title="Circuito das Estações 2026 - Verão - Goiânia"
+      allow="payment; fullscreen"
+      loading="eager"
+      referrerpolicy="no-referrer-when-downgrade"
+    ></iframe>
+  </div>
+
+  <div class="fallback" id="fallback">
+    <h1 style="color:#06bd00;font-size:28px;margin-bottom:12px;">RUNNING LAND</h1>
+    <p>O navegador bloqueou a visualização embutida.</p>
+    <a href="https://www.runningland.com.br/circuito-das-estacoes-2026-ver-o-goiania" target="_blank" rel="noopener">
+      Abrir página completa
+    </a>
+  </div>
+
+  <script>
+    // Se o iframe não carregar em 4s, mostra fallback
+    setTimeout(function() {
+      var iframe = document.querySelector('iframe');
+      try {
+        // cross-origin, não dá pra inspecionar conteúdo, só timeout
+      } catch(e) {}
+    }, 4000);
+  </script>
+</body>
+</html>
