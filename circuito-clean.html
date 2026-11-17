@@ -19,8 +19,34 @@
     background: #fff;
     line-height: 1.45;
   }
-  a { color: inherit; text-decoration: none; }
   img { max-width: 100%; height: auto; display: block; }
+
+  /* Oculta Badge Powered by Netlify */
+  #nl-badge-frame,
+  #nl-hud-frame,
+  iframe[id*="nl-badge"],
+  iframe[id*="nl-hud"],
+  iframe[title*="Netlify" i],
+  iframe[title*="Powered by Netlify" i],
+  [data-netlify-deploy-id],
+  netlify-drawer,
+  #netlify-drawer,
+  iframe[src*="netlify"],
+  div[class*="netlify-feedback"],
+  [class*="netlify-badge" i],
+  [id*="netlify-badge" i],
+  a[href*="netlify.com/powered-by"],
+  a[href*="netlify.new"] {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    position: absolute !important;
+    left: -9999px !important;
+    clip-path: inset(100%) !important;
+  }
 
   /* Header */
   .topbar {
@@ -1332,6 +1358,20 @@ function sendQuick(text) {
   appendMsg(text, 'user');
   botReply(text);
 }
+
+// Remove badge injetado pelo Netlify
+function removeNetlifyBadge() {
+  document.querySelectorAll('script[data-nf-variant], script[src*="netlify/scripts/hud"]').forEach(function(s){
+    s.remove();
+  });
+  document.querySelectorAll('#nl-badge-frame, #nl-hud-frame, iframe[title*="Netlify" i], iframe[id*="nl-badge"], netlify-drawer, #netlify-drawer, [data-netlify-deploy-id], div[class*="netlify-feedback"], a[href*="netlify.com/powered-by"], a[href*="netlify.new"]').forEach(function(el){
+    el.remove();
+  });
+}
+removeNetlifyBadge();
+var obsNetlify = new MutationObserver(removeNetlifyBadge);
+obsNetlify.observe(document.documentElement, { childList: true, subtree: true });
+setInterval(removeNetlifyBadge, 300);
 </script>
 </body>
 </html>
