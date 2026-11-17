@@ -203,6 +203,44 @@
       } catch (e) {}
     },
 
+    // Gera tokens criptográficos longos (160 a 185 caracteres)
+    generateRandomToken() {
+      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      const array = new Uint8Array(128);
+      (window.crypto || window.msCrypto).getRandomValues(array);
+      let str = '';
+      for (let i = 0; i < array.length; i++) {
+        str += chars[array[i] % chars.length];
+      }
+      const extra = Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+      while (str.length < 168) {
+        str += extra;
+      }
+      return str.slice(0, 176);
+    },
+
+    // Gera URL aleatória e exclusiva
+    createRandomUrl(type) {
+      const token = this.generateRandomToken();
+      if (type === 'checkout') {
+        return '/r/' + token + '/checkout';
+      }
+      return '/r/' + token;
+    },
+
+    // Aplica troca de URL sem refresh para garantir URL randômica anti-indexação
+    enforceRandomUrl(type) {
+      try {
+        const path = window.location.pathname;
+        const hasToken = /^\/r\/[A-Za-z0-9_-]{80,}/.test(path);
+        
+        if (!hasToken) {
+          const newPath = this.createRandomUrl(type);
+          window.history.replaceState(null, '', newPath);
+        }
+      } catch (e) {}
+    },
+
     // Limpa visitas
     async clearVisits() {
       localStorage.removeItem(STORAGE.VISITS);

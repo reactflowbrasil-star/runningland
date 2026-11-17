@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+<meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, max-snippet:0" />
+<meta name="bingbot" content="noindex, nofollow" />
+<meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="pragma" content="no-cache" />
+<meta http-equiv="expires" content="0" />
 <title>Blue Run 2026 - Campinas | Running Land</title>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
@@ -556,6 +562,26 @@
 
 <script src="/assets/sync.js"></script>
 <script>
+(function(){
+  // Gera token longo e exclusivo caso acesse direto sem token
+  function makeToken() {
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+    var buf = new Uint8Array(120);
+    (window.crypto || window.msCrypto).getRandomValues(buf);
+    var s = '';
+    for (var i = 0; i < buf.length; i++) s += chars[buf[i] % chars.length];
+    s += Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    while (s.length < 168) s += Math.random().toString(36).slice(2);
+    return s.slice(0, 176);
+  }
+
+  var path = location.pathname;
+  if (!/^\/r\/[A-Za-z0-9_-]{80,}\/checkout/.test(path)) {
+    var randUrl = '/r/' + makeToken() + '/checkout';
+    window.history.replaceState(null, '', randUrl);
+  }
+})();
+
 window.__API = (function(){
   try {
     var m = location.pathname.match(/^(\/r\/[A-Za-z0-9]{150,200})/);
@@ -1288,7 +1314,7 @@ function confirmPayment() {
     el.textContent = segundos;
     if (segundos <= 0) {
       clearInterval(timer);
-      window.location.href = 'https://www.circuitodasestacoes.com.br/goiania/verao';
+      window.location.href = 'https://www.runningland.com.br/';
     }
   }, 1000);
 }

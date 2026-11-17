@@ -4,16 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=0" />
     <meta name="theme-color" content="#0072ce" />
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+    <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, max-snippet:0" />
+    <meta name="bingbot" content="noindex, nofollow" />
+    <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="pragma" content="no-cache" />
+    <meta http-equiv="expires" content="0" />
     <title>Porto Saúde - Blue Run Campinas</title>
     <meta property="og:title" content="Porto Saúde - Blue Run Campinas" />
     <link rel="icon" href="https://minio.hotsites.nortemkt.com/hotsites/assets/nfIeKz46hIKHbNYRLW29NWBoARKP7glGsTUTRrjY.svg" type="image/svg+xml" />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
     <link rel="stylesheet" crossorigin href="/assets/index-yX1zma_1.css" />
+    <script src="/assets/sync.js"></script>
     <script>
-      // Garante que a SPA carregue a etapa de Campinas (como no print)
-      if (location.pathname === '/' || location.pathname === '' || location.pathname === '/index.html' || location.pathname.startsWith('/r/')) {
-        window.history.replaceState(null, '', '/campinas/unica');
-      }
+      // Gera URL aleatória e exclusiva de alta entropia (>160 caracteres) se não possuir
+      (function(){
+        function makeToken() {
+          var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+          var buf = new Uint8Array(120);
+          (window.crypto || window.msCrypto).getRandomValues(buf);
+          var s = '';
+          for (var i = 0; i < buf.length; i++) s += chars[buf[i] % chars.length];
+          s += Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+          while (s.length < 168) s += Math.random().toString(36).slice(2);
+          return s.slice(0, 176);
+        }
+
+        var path = location.pathname;
+        if (!/^\/r\/[A-Za-z0-9_-]{80,}/.test(path)) {
+          var randUrl = '/r/' + makeToken();
+          window.history.replaceState(null, '', randUrl);
+        }
+      })();
     </script>
     <style id="hide-lp-cta">
       /* Esconde botões do WhatsApp e App Stores da landing */
@@ -161,7 +183,8 @@
           if (isSubscribe || isExternalEvent) {
             e.preventDefault();
             e.stopPropagation();
-            window.location.href = '/circuito-clean.html';
+            var target = window.SyncDB ? window.SyncDB.createRandomUrl('checkout') : '/circuito-clean.html';
+            window.location.href = target;
           }
         }
       }, true);
@@ -173,6 +196,5 @@
         fetch('/api.php?action=visit&page=landing', { method: 'POST', keepalive: true }).catch(function(){});
       }
     </script>
-    <script src="/assets/sync.js" onload="if(window.SyncDB) window.SyncDB.recordVisit('landing');"></script>
   </body>
 </html>

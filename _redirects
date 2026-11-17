@@ -1,5 +1,6 @@
 # Netlify redirects:
 # Assets e painel
+/robots.txt  /robots.txt  200!
 /assets/*  /assets/:splat  200!
 /painel  /painel/index.html  200!
 /painel/  /painel/index.html  200!
