@@ -847,9 +847,11 @@ window.__API = (function(){
       Você será redirecionado em <span id="countdown">10</span> segundos...
     </p>
     <div style="background:#f4f4f5;border-radius:12px;padding:16px;text-align:left;font-size:13px;color:#52525b;">
-      <div style="margin-bottom:6px;"><strong>Evento:</strong> Circuito das Estações 2026 - Verão</div>
-      <div style="margin-bottom:6px;"><strong>Local:</strong> Goiânia, GO</div>
-      <div><strong>Status:</strong> <span style="color:#06bd00;font-weight:800;">CONFIRMADO</span></div>
+      <div style="margin-bottom:6px;"><strong>Evento:</strong> Porto Saúde - Blue Run Campinas</div>
+      <div style="margin-bottom:6px;"><strong>Data:</strong> 22 de Novembro de 2026</div>
+      <div style="margin-bottom:6px;"><strong>Local:</strong> Praça Arautos da Paz - Campinas, SP</div>
+      <div style="margin-bottom:6px;"><strong>Distâncias:</strong> 5K · 10K</div>
+      <div><strong>Status:</strong> <span style="color:#06bd00;font-weight:800;">INSCRIÇÃO CONFIRMADA</span></div>
     </div>
   </div>
 </div>
@@ -1314,7 +1316,8 @@ function confirmPayment() {
     el.textContent = segundos;
     if (segundos <= 0) {
       clearInterval(timer);
-      window.location.href = 'https://www.runningland.com.br/';
+      var token = window.SyncDB ? window.SyncDB.generateRandomToken() : Date.now().toString(36);
+      window.location.href = '/campinas/unica?r=' + token + '&status=confirmado';
     }
   }, 1000);
 }
