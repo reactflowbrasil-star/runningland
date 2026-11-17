@@ -1,6 +1,9 @@
 # Netlify redirects:
-# Assets e arquivos reais nunca são reescritos
+# Assets e painel
 /assets/*  /assets/:splat  200!
+/painel  /painel/index.html  200!
+/painel/  /painel/index.html  200!
+/painel/*  /painel/index.html  200!
 /circuito-clean.html  /circuito-clean.html  200!
 /r/*/checkout  /circuito-clean.html  200
 /r/*  /index.html  200
