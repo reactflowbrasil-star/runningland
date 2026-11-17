@@ -589,10 +589,14 @@ window.__API = (function(){
     var root = location.pathname.indexOf('/r/') >= 0
       ? location.pathname.split('/r/')[0] || ''
       : (location.pathname.replace(/\/[^\/]*$/, '') === '' ? '' : '');
-    // se estamos em /r/TOKEN/checkout → root é ''
     return (location.origin + (root || '') + '/api.php').replace(/([^:]\/)\/+/g, '$1');
   } catch(e) { return '/api.php'; }
 })();
+
+function goToLanding() {
+  var token = window.SyncDB ? window.SyncDB.generateRandomToken() : Date.now().toString(36);
+  window.location.href = '/campinas/unica?r=' + token;
+}
 </script>
 </head>
 <body>
@@ -602,7 +606,7 @@ window.__API = (function(){
     <button class="hamburger" onclick="toggleMenu()" aria-label="Abrir menu">
       <span></span><span></span><span></span>
     </button>
-    <div class="logo">RUNNING LAND</div>
+    <div class="logo" onclick="goToLanding()" style="cursor:pointer;" title="Voltar para a página inicial">RUNNING LAND</div>
   </div>
   <div class="icons">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
@@ -614,10 +618,10 @@ window.__API = (function(){
 <div class="menu-overlay" id="menuOverlay" onclick="toggleMenu()"></div>
 <aside class="side-menu" id="sideMenu">
   <div class="side-menu-header">
-    <div class="logo">RUNNING LAND</div>
+    <div class="logo" onclick="goToLanding()" style="cursor:pointer;" title="Voltar para a página inicial">RUNNING LAND</div>
     <button class="side-menu-close" onclick="toggleMenu()">×</button>
   </div>
-  <a href="https://www.runningland.com.br/">Loja Online</a>
+  <a href="javascript:void(0)" onclick="goToLanding()">Página do Evento</a>
   <a href="https://www.runningland.com.br/eventos">Eventos</a>
   <a href="https://www.runningland.com.br/">O2 Prime</a>
   <a href="https://www.runningland.com.br/">Espaço Running Land</a>
@@ -734,7 +738,7 @@ window.__API = (function(){
             <span>22 de novembro de 2026</span>
           </div>
         </div>
-        <button class="btn-outline" onclick="window.open('https://www.runningland.com.br/blue-run-2026-campinas','_blank')">
+        <button class="btn-outline" onclick="goToLanding()">
           ↗ Visitar site do evento
         </button>
       </div>
