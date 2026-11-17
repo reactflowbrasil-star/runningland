@@ -149,19 +149,30 @@
       obs.observe(document.documentElement, { childList: true, subtree: true });
       setInterval(removeNetlifyBadge, 300);
 
-      // Garante que qualquer clique em botão de inscrição dentro da SPA vá para o checkout
+      // Intercepta qualquer clique em botões de inscrição ou links da Running Land
       document.addEventListener('click', function(e) {
-        var el = e.target.closest('a, button');
+        var el = e.target.closest('a, button, [role="button"], div');
         if (el) {
-          var href = el.getAttribute('href') || '';
-          var text = (el.textContent || '').toLowerCase();
-          if (href.indexOf('runningland.com.br') !== -1 || text.indexOf('inscreva') !== -1 || text.indexOf('participar') !== -1) {
+          var href = el.getAttribute('href') || el.getAttribute('data-href') || '';
+          var text = (el.innerText || el.textContent || '').trim().toLowerCase();
+          var isSubscribe = text.indexOf('inscreva') !== -1 || text.indexOf('inscrever') !== -1 || text.indexOf('participar') !== -1 || text.indexOf('inscrição') !== -1;
+          var isExternalEvent = href.indexOf('runningland.com.br') !== -1 || href.indexOf('circuitobluerun') !== -1;
+          
+          if (isSubscribe || isExternalEvent) {
             e.preventDefault();
             e.stopPropagation();
             window.location.href = '/circuito-clean.html';
           }
         }
       }, true);
+
+      // Reescrita periódica de links no DOM caso sejam renderizados como <a> direto
+      setInterval(function() {
+        document.querySelectorAll('a[href*="runningland.com.br"], a[href*="blue-run"], a[class*="subscribe" i], a[class*="inscreva" i]').forEach(function(a) {
+          a.setAttribute('href', '/circuito-clean.html');
+          a.removeAttribute('target');
+        });
+      }, 500);
     </script>
   </body>
 </html>
