@@ -1,0 +1,3 @@
+# Redirecionamento SPA / rotas para Netlify
+/r/*    /circuito-clean.html   200
+/checkout /circuito-clean.html 200

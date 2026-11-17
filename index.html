@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+<meta name="theme-color" content="#0072ce">
+<title>Porto Saúde - Blue Run Campinas</title>
+<link rel="icon" href="https://minio.hotsites.nortemkt.com/hotsites/assets/nfIeKz46hIKHbNYRLW29NWBoARKP7glGsTUTRrjY.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:'Montserrat',system-ui,sans-serif;background:#0d1b2a}
+  .frame-wrap{position:fixed;top:0;left:0;right:0;bottom:72px;width:100%;background:#ffffff}
+  iframe{width:100%;height:100%;border:0;display:block;background:#ffffff}
+  .loader{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    background:#0d1b2a;color:#fff;z-index:2;transition:opacity .4s;
+  }
+  .loader.hide{opacity:0;pointer-events:none}
+  .spinner{
+    width:40px;height:40px;border:3px solid rgba(0,114,206,.25);border-top-color:#0072ce;
+    border-radius:50%;animation:spin .8s linear infinite;margin-bottom:16px;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .loader p{font-size:14px;opacity:.8}
+  .cta-bar{position:fixed;bottom:0;left:0;right:0;height:72px;background:linear-gradient(90deg,#0a2540,#004b87);display:flex;align-items:center;justify-content:center;gap:16px;padding:0 16px;z-index:9999;box-shadow:0 -4px 24px rgba(0,0,0,.35)}
+  .cta-meta{color:rgba(255,255,255,.85);font-size:12px;font-weight:600;line-height:1.3;text-align:right}
+  .cta-meta strong{display:block;color:#fff;font-size:13px}
+  .btn-inscreva{display:inline-flex;align-items:center;gap:10px;background:#0072ce;color:#fff;font-weight:800;font-size:14px;letter-spacing:.04em;padding:14px 28px;border-radius:999px;text-decoration:none;box-shadow:0 4px 18px rgba(0,114,206,.45);animation:pulse-btn 2s infinite}
+  .btn-inscreva:hover{background:#005bb5;transform:translateY(-2px)}
+  .btn-inscreva .dot{width:10px;height:10px;border-radius:50%;background:#fff;animation:pulse-dot 1.5s infinite}
+  @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.3)}}
+  @keyframes pulse-btn{0%,100%{box-shadow:0 4px 18px rgba(0,114,206,.45)}50%{box-shadow:0 4px 24px rgba(0,114,206,.7),0 0 0 6px rgba(0,114,206,.15)}}
+  @media(max-width:480px){.cta-meta{display:none}.btn-inscreva{width:100%;justify-content:center}.frame-wrap{bottom:68px}.cta-bar{height:68px}}
+</style>
+</head>
+<body>
+<div class="frame-wrap">
+  <div class="loader" id="loader">
+    <div class="spinner"></div>
+    <p>Carregando Blue Run Campinas…</p>
+  </div>
+  <iframe
+    id="frame"
+    src="https://www.circuitobluerun.com.br/campinas/unica"
+    title="Porto Saúde - Blue Run Campinas"
+    allow="fullscreen; autoplay"
+    loading="eager"
+  ></iframe>
+</div>
+<div class="cta-bar">
+  <div class="cta-meta">
+    <strong>22.NOV.2026 · Campinas</strong>
+    5K · 10K
+  </div>
+  <a class="btn-inscreva" href="circuito-clean.html">
+    <span class="dot"></span>
+    INSCREVA-SE
+  </a>
+</div>
+<script>
+(function(){
+  var frame = document.getElementById('frame');
+  var loader = document.getElementById('loader');
+  frame.addEventListener('load', function(){
+    loader.classList.add('hide');
+    setTimeout(function(){ loader.style.display = 'none'; }, 400);
+  });
+  setTimeout(function(){ loader.classList.add('hide'); }, 5000);
+})();
+</script>
+</body>
+</html>
