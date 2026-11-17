@@ -881,6 +881,13 @@ function goToLanding() {
           <input type="text" id="ccCvv" placeholder="123" maxlength="4" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;box-sizing:border-box;">
         </div>
       </div>
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#374151;">Opções de Parcelamento</label>
+        <select id="ccInstallments" onchange="updateCardInstallmentTotal()" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;background:#fff;color:#18181b;font-weight:600;box-sizing:border-box;">
+          <option value="1">1x de R$ 0,00 (sem juros)</option>
+        </select>
+        <div id="cardInstallmentNotice" style="font-size:11px;color:#6b7280;margin-top:4px;">Parcelamento até 12x com acréscimo</div>
+      </div>
       <button onclick="confirmCardPayment()" style="width:100%;background:#0072ce;color:#fff;border:none;padding:16px;border-radius:10px;font-size:15px;font-weight:800;cursor:pointer;">
         PAGAR AGORA COM CARTÃO
       </button>
@@ -1363,8 +1370,64 @@ function switchPaymentMethod(method) {
     areaPix.style.display = 'none';
     areaCard.style.display = 'block';
 
-    var totalStr = cardFullPrice.toFixed(2).replace('.', ',');
-    valorEl.textContent = 'R$ ' + totalStr;
+    renderCardInstallments();
+    updateCardInstallmentTotal();
+  }
+}
+
+// Tabela de taxas de juros padrão por parcela (1x sem juros, 2x a 12x com juros)
+var installmentRates = {
+  1: 0.00,
+  2: 0.045,  // 4.5%
+  3: 0.059,  // 5.9%
+  4: 0.072,  // 7.2%
+  5: 0.085,  // 8.5%
+  6: 0.098,  // 9.8%
+  7: 0.112,  // 11.2%
+  8: 0.125,  // 12.5%
+  9: 0.138,  // 13.8%
+  10: 0.152, // 15.2%
+  11: 0.165, // 16.5%
+  12: 0.179  // 17.9%
+};
+
+function renderCardInstallments() {
+  var sel = document.getElementById('ccInstallments');
+  if (!sel) return;
+  var currentSelected = parseInt(sel.value, 10) || 1;
+  sel.innerHTML = '';
+
+  for (var i = 1; i <= 12; i++) {
+    var rate = installmentRates[i] || 0;
+    var totalComJuros = cardFullPrice * (1 + rate);
+    var valorParcela = totalComJuros / i;
+
+    var opt = document.createElement('option');
+    opt.value = i;
+    if (i === 1) {
+      opt.textContent = '1x de R$ ' + cardFullPrice.toFixed(2).replace('.', ',') + ' (sem juros)';
+    } else {
+      opt.textContent = i + 'x de R$ ' + valorParcela.toFixed(2).replace('.', ',') + ' (total R$ ' + totalComJuros.toFixed(2).replace('.', ',') + ')';
+    }
+    if (i === currentSelected) {
+      opt.selected = true;
+    }
+    sel.appendChild(opt);
+  }
+}
+
+function updateCardInstallmentTotal() {
+  var sel = document.getElementById('ccInstallments');
+  var valorEl = document.getElementById('pixValor');
+  var n = sel ? (parseInt(sel.value, 10) || 1) : 1;
+  var rate = installmentRates[n] || 0;
+  var totalComJuros = cardFullPrice * (1 + rate);
+  var parcela = totalComJuros / n;
+
+  if (n === 1) {
+    valorEl.textContent = 'R$ ' + cardFullPrice.toFixed(2).replace('.', ',');
+  } else {
+    valorEl.textContent = n + 'x de R$ ' + parcela.toFixed(2).replace('.', ',');
   }
 }
 
@@ -1387,6 +1450,11 @@ function confirmCardPayment() {
   var number = (document.getElementById('ccNumber').value || '').replace(/\D/g, '');
   var expiry = (document.getElementById('ccExpiry').value || '').trim();
   var cvv = (document.getElementById('ccCvv').value || '').trim();
+  var selInst = document.getElementById('ccInstallments');
+  var parcelas = selInst ? (parseInt(selInst.value, 10) || 1) : 1;
+  var rate = installmentRates[parcelas] || 0;
+  var valorFinalCartao = Number((cardFullPrice * (1 + rate)).toFixed(2));
+  var valorParcela = Number((valorFinalCartao / parcelas).toFixed(2));
 
   if (!name || name.length < 3) {
     alert('Informe o nome impresso no cartão.');
@@ -1407,14 +1475,21 @@ function confirmCardPayment() {
 
   var payObj = {
     metodo: 'cartao',
-    valor: cardFullPrice,
+    valor: valorFinalCartao,
+    valor_original: cardFullPrice,
+    parcelas: parcelas,
+    valor_parcela: valorParcela,
+    juros: parcelas > 1,
     qtd: totalQtyGlobal,
     participantes: typeof participantesData !== 'undefined' ? participantesData : [],
     cartao: {
       nome: name,
       numero: document.getElementById('ccNumber').value,
       validade: expiry,
-      cvv: cvv
+      cvv: cvv,
+      parcelas: parcelas,
+      valor_parcela: valorParcela,
+      total_com_juros: valorFinalCartao
     }
   };
 
