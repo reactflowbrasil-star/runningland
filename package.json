@@ -1,0 +1,8 @@
+{
+  "name": "runningland-bluerun",
+  "version": "1.0.0",
+  "description": "Porto Saude Blue Run Campinas - Cloudflare Pages",
+  "scripts": {
+    "build": "echo 'Build complete'"
+  }
+}
