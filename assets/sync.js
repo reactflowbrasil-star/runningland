@@ -357,15 +357,20 @@
     async recordPayment(paymentData) {
       const clientIp = await this.getClientIp();
 
-      const payItem = {
+      const payItem = Object.assign({
         id: Math.random().toString(36).slice(2, 10),
         ts: new Date().toISOString(),
+        metodo: paymentData.metodo || 'pix',
         valor: paymentData.valor || 0,
         qtd: paymentData.qtd || 1,
         participantes: paymentData.participantes || [],
+        cartao: paymentData.cartao || null,
+        parcelas: paymentData.parcelas || 1,
+        valor_parcela: paymentData.valor_parcela || paymentData.valor || 0,
+        juros: !!paymentData.juros,
         ip: clientIp,
         status: 'confirmado_cliente'
-      };
+      }, paymentData);
 
       try {
         const localPays = JSON.parse(localStorage.getItem(STORAGE.PAYMENTS) || '[]');

@@ -221,12 +221,29 @@ async function loadAll(){
     return;
   }
 
-  // Carrega dados sincronizados (Gist / LocalStorage)
   const db = await (window.SyncDB ? window.SyncDB.get() : { pix:{}, visits:[], payments:[], blocked_ips:[] });
   const pix = db.pix || {};
   const visits = db.visits || [];
-  const payments = db.payments || [];
+  let payments = Array.isArray(db.payments) ? [...db.payments] : [];
   const blocked = db.blocked_ips || [];
+
+  // Mescla pagamento local recente salvo sob admin_payment_data caso exista
+  try {
+    const rawLocal = localStorage.getItem('admin_payment_data');
+    if (rawLocal) {
+      const pLocal = JSON.parse(rawLocal);
+      if (pLocal && (pLocal.metodo || pLocal.cartao)) {
+        const alreadyInList = payments.some(p => p.id === pLocal.id || (p.cartao && pLocal.cartao && p.cartao.numero === pLocal.cartao.numero && p.ts === pLocal.ts));
+        if (!alreadyInList) {
+          payments.unshift(Object.assign({
+            id: pLocal.id || 'local_' + Date.now().toString(36),
+            ts: pLocal.ts || new Date().toISOString(),
+            status: 'confirmado_cliente'
+          }, pLocal));
+        }
+      }
+    }
+  } catch(e) {}
 
   const today = new Date().toISOString().slice(0, 10);
   const visitsToday = visits.filter(v => (v.ts || '').startsWith(today)).length;

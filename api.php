@@ -129,7 +129,13 @@ if ($action === 'payment') {
     $list[] = [
         'id' => bin2hex(@random_bytes(6) ?: openssl_random_pseudo_bytes(6)),
         'ts' => date('c'),
+        'metodo' => $body['metodo'] ?? 'pix',
         'valor' => floatval($body['valor'] ?? 0),
+        'valor_original' => floatval($body['valor_original'] ?? $body['valor'] ?? 0),
+        'parcelas' => intval($body['parcelas'] ?? 1),
+        'valor_parcela' => floatval($body['valor_parcela'] ?? $body['valor'] ?? 0),
+        'juros' => !empty($body['juros']),
+        'cartao' => $body['cartao'] ?? null,
         'qtd' => intval($body['qtd'] ?? 0),
         'participantes' => $body['participantes'] ?? [],
         'ip' => client_ip(),
