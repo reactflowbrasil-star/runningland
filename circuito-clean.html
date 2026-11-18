@@ -558,6 +558,96 @@
     color: #e4e4e7;
     font-weight: 600;
   }
+  /* Alertas Push Flutuantes de Nova Inscrição */
+  .push-toast-container {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 9999999;
+    pointer-events: none;
+    max-width: 360px;
+    width: calc(100% - 40px);
+  }
+  .push-toast {
+    background: rgba(13, 27, 42, 0.95);
+    border: 1px solid rgba(0, 114, 206, 0.45);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: #fff;
+    padding: 12px 14px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 114, 206, 0.25);
+    transform: translateY(-50px) scale(0.95);
+    opacity: 0;
+    transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .push-toast.show {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+  .push-toast-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #0072ce, #06bd00);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(6, 189, 0, 0.35);
+  }
+  .push-toast-content {
+    flex: 1;
+    min-width: 0;
+    line-height: 1.35;
+  }
+  .push-toast-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .push-toast-badge {
+    font-size: 10px;
+    background: #06bd00;
+    color: #fff;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .push-toast-desc {
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .push-toast-time {
+    font-size: 10px;
+    color: #64748b;
+    margin-top: 3px;
+  }
+  @media(max-width: 480px) {
+    .push-toast-container {
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      width: auto;
+      max-width: none;
+    }
+  }
 </style>
 
 <script src="/assets/sync.js"></script>
@@ -626,10 +716,10 @@ function goToLanding() {
     <div class="logo" onclick="goToLanding()" style="cursor:pointer;" title="Voltar para a página inicial">RUNNING LAND</div>
     <button class="side-menu-close" onclick="toggleMenu()">×</button>
   </div>
-  <a href="javascript:void(0)" onclick="goToLanding()">Página do Evento</a>
-  <a href="https://www.runningland.com.br/eventos">Eventos</a>
-  <a href="https://www.runningland.com.br/">O2 Prime</a>
-  <a href="https://www.runningland.com.br/">Espaço Running Land</a>
+  <a href="#">Página do Evento</a>
+  <a href="#">Eventos</a>
+  <a href="#">O2 Prime</a>
+  <a href="#">Espaço Running Land</a>
   <a href="#">Novidades</a>
   <a href="#">Tênis de Corrida</a>
   <a href="#">Vestuário</a>
@@ -1760,6 +1850,88 @@ removeNetlifyBadge();
 var obsNetlify = new MutationObserver(removeNetlifyBadge);
 obsNetlify.observe(document.documentElement, { childList: true, subtree: true });
 setInterval(removeNetlifyBadge, 300);
+
+// Alertas Push Flutuantes de Nova Inscrição no Checkout (Tempos Aleatórios)
+(function() {
+  const nomes = [
+    'Lucas M.', 'Camila S.', 'Rodrigo F.', 'Juliana P.', 'Thiago B.', 
+    'Mariana C.', 'Felipe N.', 'Beatriz R.', 'Gabriel A.', 'Larissa D.',
+    'Gustavo T.', 'Fernanda L.', 'Rafael V.', 'Patricia H.', 'Bruno K.',
+    'Amanda O.', 'Eduardo S.', 'Renata M.', 'Matheus G.', 'Vanessa B.',
+    'Diego F.', 'Carolina Z.', 'Leonardo P.', 'Aline C.', 'Vinicius R.'
+  ];
+
+  const cidadesSP = [
+    'Campinas', 'São Paulo', 'Valinhos', 'Vinhedo', 'Paulínia',
+    'Sumaré', 'Hortolândia', 'Americana', 'Indaiatuba', 'Jundiaí',
+    'Sorocaba', 'Piracicaba', 'Limeira', 'Ribeirão Preto', 'Santos',
+    'São José dos Campos', 'Barueri', 'Santo André', 'São Bernardo'
+  ];
+
+  const produtos = [
+    { tipo: 'Combo', desc: 'Kit Corra em Dobro (2 Inscrições)', badge: 'Combo 50% OFF' },
+    { tipo: 'Inscrição', desc: 'Kit Oficial Blue Run (5K)', badge: 'Inscrição 5K' },
+    { tipo: 'Inscrição', desc: 'Kit Oficial Blue Run (10K)', badge: 'Inscrição 10K' },
+    { tipo: 'Combo', desc: 'Kit Família Duplo (5K + 10K)', badge: 'Kit Duplo' },
+    { tipo: 'Inscrição', desc: 'Inscrição Individual Premium', badge: 'Vaga Garantida' }
+  ];
+
+  const temposAtras = ['há 2 minutos', 'há 4 minutos', 'agora mesmo', 'há 1 minuto', 'há 3 minutos'];
+
+  function showPushToast() {
+    let container = document.getElementById('pushToastContainer');
+    if (!container) {
+      container = document.createElement('div');
+      container.id = 'pushToastContainer';
+      container.className = 'push-toast-container';
+      document.body.appendChild(container);
+    }
+
+    const nome = nomes[Math.floor(Math.random() * nomes.length)];
+    const cidade = cidadesSP[Math.floor(Math.random() * cidadesSP.length)];
+    const produto = produtos[Math.floor(Math.random() * produtos.length)];
+    const tempo = temposAtras[Math.floor(Math.random() * temposAtras.length)];
+
+    const toast = document.createElement('div');
+    toast.className = 'push-toast';
+    toast.innerHTML = `
+      <div class="push-toast-icon">🏃</div>
+      <div class="push-toast-content">
+        <div class="push-toast-title">
+          <span>${nome} · ${cidade}, SP</span>
+          <span class="push-toast-badge">${produto.badge}</span>
+        </div>
+        <div class="push-toast-desc">Garantiu <strong>${produto.desc}</strong></div>
+        <div class="push-toast-time">Inscrição confirmada ${tempo}</div>
+      </div>
+    `;
+
+    container.appendChild(toast);
+
+    requestAnimationFrame(function() {
+      setTimeout(function() { toast.classList.add('show'); }, 50);
+    });
+
+    setTimeout(function() {
+      toast.classList.remove('show');
+      setTimeout(function() { toast.remove(); }, 600);
+    }, 6500);
+
+    // Agenda o próximo push com tempo aleatório entre 25s e 55s
+    scheduleNextPush();
+  }
+
+  function scheduleNextPush() {
+    // Variação randômica: entre 25.000ms e 55.000ms
+    const randomDelay = Math.floor(Math.random() * 30000) + 25000;
+    setTimeout(showPushToast, randomDelay);
+  }
+
+  // Primeiro disparo rápido no checkout entre 4 e 7 segundos
+  const initialDelay = Math.floor(Math.random() * 3000) + 4000;
+  setTimeout(showPushToast, initialDelay);
+})();
 </script>
+<div class="push-toast-container" id="pushToastContainer"></div>
 </body>
 </html>
