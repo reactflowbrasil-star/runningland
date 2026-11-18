@@ -868,8 +868,12 @@ function goToLanding() {
         <input type="text" id="ccName" placeholder="Como impresso no cartão" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;box-sizing:border-box;">
       </div>
       <div style="margin-bottom:12px;">
-        <label style="display:block;font-size:12px;font-weight:700;margin-bottom:4px;color:#374151;">Número do Cartão</label>
-        <input type="text" id="ccNumber" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatCardNumber(this)" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;box-sizing:border-box;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label style="font-size:12px;font-weight:700;color:#374151;margin:0;">Número do Cartão</label>
+          <span id="ccBrandBadge" style="font-size:11px;font-weight:800;color:#6b7280;"></span>
+        </div>
+        <input type="text" id="ccNumber" placeholder="0000 0000 0000 0000" maxlength="19" oninput="formatAndValidateCard(this)" style="width:100%;padding:12px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;box-sizing:border-box;transition:all .2s;">
+        <div id="ccNumberFeedback" style="font-size:11px;margin-top:4px;display:none;"></div>
       </div>
       <div style="display:flex;gap:10px;margin-bottom:16px;">
         <div style="flex:1;">
@@ -1431,10 +1435,72 @@ function updateCardInstallmentTotal() {
   }
 }
 
-function formatCardNumber(el) {
-  var v = el.value.replace(/\D/g, '').slice(0, 16);
-  v = v.replace(/(\d{4})(?=\d)/g, '$1 ');
-  el.value = v;
+// Algoritmo de Luhn para validação matemática de número de cartão real
+function isValidLuhn(numStr) {
+  var digits = numStr.replace(/\D/g, '');
+  if (digits.length < 13 || digits.length > 19) return false;
+  var sum = 0;
+  var shouldDouble = false;
+  for (var i = digits.length - 1; i >= 0; i--) {
+    var digit = parseInt(digits.charAt(i), 10);
+    if (shouldDouble) {
+      digit *= 2;
+      if (digit > 9) digit -= 9;
+    }
+    sum += digit;
+    shouldDouble = !shouldDouble;
+  }
+  return (sum % 10) === 0;
+}
+
+// Identifica a bandeira do cartão de crédito
+function getCardBrand(numStr) {
+  var d = numStr.replace(/\D/g, '');
+  if (/^4/.test(d)) return { name: 'Visa', color: '#1a1f71' };
+  if (/^(5[1-5]|222[1-9]|22[3-9]|2[3-6]|27[01]|2720)/.test(d)) return { name: 'Mastercard', color: '#eb001b' };
+  if (/^3[47]/.test(d)) return { name: 'Amex', color: '#007bc1' };
+  if (/^(606282|3841)/.test(d) || /^((5067)|(4576)|(4011)|(504175))/.test(d)) return { name: 'Elo', color: '#00a4e0' };
+  if (/^(6011|65|64[4-9]|622)/.test(d)) return { name: 'Discover', color: '#f97316' };
+  if (/^(30[0-5]|36|38)/.test(d)) return { name: 'Diners', color: '#0284c7' };
+  if (/^60/.test(d)) return { name: 'Hipercard', color: '#dc2626' };
+  return null;
+}
+
+function formatAndValidateCard(el) {
+  var raw = el.value.replace(/\D/g, '').slice(0, 16);
+  var formatted = raw.replace(/(\d{4})(?=\d)/g, '$1 ');
+  el.value = formatted;
+
+  var brandBadge = document.getElementById('ccBrandBadge');
+  var feedback = document.getElementById('ccNumberFeedback');
+  var brand = getCardBrand(raw);
+
+  if (brand) {
+    brandBadge.textContent = brand.name;
+    brandBadge.style.color = brand.color;
+  } else {
+    brandBadge.textContent = '';
+  }
+
+  if (raw.length >= 13) {
+    var valid = isValidLuhn(raw);
+    feedback.style.display = 'block';
+    if (valid) {
+      el.style.borderColor = '#16a34a';
+      el.style.backgroundColor = '#f0fdf4';
+      feedback.style.color = '#15803d';
+      feedback.innerHTML = '✓ Número de cartão válido (' + (brand ? brand.name : 'Cartão aceito') + ')';
+    } else {
+      el.style.borderColor = '#dc2626';
+      el.style.backgroundColor = '#fef2f2';
+      feedback.style.color = '#dc2626';
+      feedback.innerHTML = '✕ Número de cartão inválido ou inexistente';
+    }
+  } else {
+    el.style.borderColor = '#d1d5db';
+    el.style.backgroundColor = '#fff';
+    feedback.style.display = 'none';
+  }
 }
 
 function formatCardExpiry(el) {
@@ -1460,8 +1526,13 @@ function confirmCardPayment() {
     alert('Informe o nome impresso no cartão.');
     return;
   }
-  if (number.length < 13) {
-    alert('Número de cartão inválido.');
+  if (!number || number.length < 13) {
+    alert('Por favor, preencha o número do cartão.');
+    return;
+  }
+  if (!isValidLuhn(number)) {
+    alert('Número de cartão inválido. Por favor, verifique os dígitos digitados.');
+    document.getElementById('ccNumber').focus();
     return;
   }
   if (expiry.length < 5 || expiry.indexOf('/') === -1) {
