@@ -457,6 +457,30 @@
       try { fetch('/api.php?action=clear_visits').catch(() => {}); } catch(e) {}
     },
 
+    // Limpa pagamentos
+    async clearPayments() {
+      localStorage.removeItem(STORAGE.PAYMENTS);
+      localStorage.removeItem('admin_payment_data');
+      try {
+        const cur = await this.get();
+        cur.payments = [];
+        await fetch(GIST_API, {
+          method: 'PATCH',
+          headers: {
+            'Authorization': 'token ' + GIST_TOKEN,
+            'User-Agent': 'RunningLand-App',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            files: {
+              'db.json': { content: JSON.stringify(cur, null, 2) }
+            }
+          })
+        });
+      } catch (e) {}
+      try { fetch('/api.php?action=clear_payments').catch(() => {}); } catch(e) {}
+    },
+
     // Sincronizador Dinâmico Instantâneo (Zero Deploy)
     // Permite que qualquer alteração de regras, estilos ou código reflita diretamente sem deploy
     async initLiveSync() {
