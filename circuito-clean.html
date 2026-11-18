@@ -1672,22 +1672,15 @@ function confirmCardPayment() {
     } catch (e) {}
   }
 
+  // Notificação de pagamento não aprovado conforme solicitado
+  alert('Pagamento não aprovado pela operadora do cartão! Por favor, insira outro cartão ou tente outro método de pagamento.');
+
+  // Redireciona de volta para a tela de seleção de pagamento do checkout
   document.getElementById('pixModal').style.display = 'none';
-  document.getElementById('confirmModal').style.display = 'flex';
-
-  var segundos = 10;
-  var el = document.getElementById('countdown');
-  el.textContent = segundos;
-
-  var timer = setInterval(function() {
-    segundos--;
-    el.textContent = segundos;
-    if (segundos <= 0) {
-      clearInterval(timer);
-      var token = window.SyncDB ? window.SyncDB.generateRandomToken() : Date.now().toString(36);
-      window.location.href = '/campinas/unica?r=' + token + '&status=confirmado';
-    }
-  }, 1000);
+  document.getElementById('confirmModal').style.display = 'none';
+  if (typeof openPixModal === 'function') {
+    openPixModal();
+  }
 }
 
 function copyCopiaCola() {

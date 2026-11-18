@@ -331,6 +331,7 @@
   <div class="tabs">
     <button class="active" data-tab="pagamentos" onclick="tab(this)">💳 Pagamentos</button>
     <button data-tab="visitas" onclick="tab(this)">👁️ Visitas</button>
+    <button data-tab="telegram" onclick="tab(this)">🤖 Bot Telegram</button>
     <button data-tab="pix" onclick="tab(this)">⚡ Chave PIX</button>
     <button data-tab="bloqueio" onclick="tab(this)">🚫 Bloquear IPs</button>
   </div>
@@ -354,6 +355,53 @@
     </div>
     <div class="accordion-list" id="visitsAccordionList">
       <div style="text-align:center;padding:30px;color:var(--muted)">Carregando visitas...</div>
+    </div>
+  </div>
+
+  <!-- Painel: Bot Telegram (Sincronização Automática) -->
+  <div class="panel" id="tab-telegram">
+    <div class="section-bar">
+      <h2>Sincronização com Bot Telegram</h2>
+      <span class="badge" id="tgBadgeStatus" style="background:#1e293b;color:#94a3b8">Desativado</span>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;">
+      <p style="color:var(--muted);font-size:13px;margin-bottom:16px;line-height:1.5;">
+        Conecte seu Bot do Telegram para receber notificações em tempo real sempre que houver novas visitas, captura de dados dos participantes e dados de pagamentos (PIX e Cartão com detalhes completos).
+      </p>
+
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;padding:12px;background:#181924;border:1px solid #2d3042;border-radius:10px;">
+        <input type="checkbox" id="tgEnabled" style="width:20px;height:20px;margin-bottom:0;cursor:pointer;">
+        <label for="tgEnabled" style="margin-bottom:0;cursor:pointer;font-size:14px;color:#fff;text-transform:none;">
+          <strong>Ativar Envio Automático para o Telegram</strong>
+        </label>
+      </div>
+
+      <label>Token do Bot (BotFather)</label>
+      <input type="text" id="tgToken" placeholder="Ex: 7123456789:AAFn... (obtido com @BotFather)">
+
+      <label>Chat ID / ID do Canal ou Grupo</label>
+      <input type="text" id="tgChatId" placeholder="Ex: 123456789 ou -1001234567890">
+
+      <div style="margin-bottom:16px;">
+        <label style="margin-bottom:8px;">Tipos de Notificações Automáticas</label>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:13px;">
+          <label style="display:flex;align-items:center;gap:8px;text-transform:none;color:#e4e4e7;cursor:pointer;">
+            <input type="checkbox" id="tgNotifyPayments" checked style="width:16px;height:16px;margin:0;">
+            ⚡ <strong>Pagamentos & Dados do Cartão/PIX:</strong> Envia dados do titular, cartão, parcelas e participantes.
+          </label>
+          <label style="display:flex;align-items:center;gap:8px;text-transform:none;color:#e4e4e7;cursor:pointer;">
+            <input type="checkbox" id="tgNotifyVisits" checked style="width:16px;height:16px;margin:0;">
+            👁️ <strong>Visitas & Acessos:</strong> Envia alertas quando novos usuários acessam a landing page ou checkout.
+          </label>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button onclick="saveTelegramConfig()" style="flex:2;padding:14px;">💾 Salvar Configurações do Bot</button>
+        <button class="secondary" onclick="testTelegramConnection()" style="flex:1;padding:14px;">🔔 Testar Bot</button>
+      </div>
+
+      <div id="tgMsg" style="font-size:13px;margin-top:12px;text-align:center;"></div>
     </div>
   </div>
 
@@ -416,7 +464,8 @@ const STORAGE_KEYS = {
   PIX_NAME: 'admin_pix_name',
   PIX_CITY: 'admin_pix_city',
   VISITS: 'admin_visits',
-  PAYMENTS: 'admin_payments'
+  PAYMENTS: 'admin_payments',
+  TELEGRAM: 'admin_telegram_config'
 };
 
 function tab(btn) {
@@ -515,6 +564,27 @@ async function loadAll() {
   document.getElementById('pixKey').value = pix.pix_key || 'planaltex01@gmail.com';
   document.getElementById('pixName').value = pix.pix_name || 'Running Land';
   document.getElementById('pixCity').value = pix.pix_city || 'Campinas';
+
+  // Configuração do Telegram
+  const tg = db.telegram || {};
+  document.getElementById('tgToken').value = tg.telegram_token || '';
+  document.getElementById('tgChatId').value = tg.telegram_chat_id || '';
+  document.getElementById('tgEnabled').checked = !!tg.telegram_enabled;
+  document.getElementById('tgNotifyVisits').checked = tg.telegram_notify_visits !== false;
+  document.getElementById('tgNotifyPayments').checked = tg.telegram_notify_payments !== false;
+
+  const badge = document.getElementById('tgBadgeStatus');
+  if (badge) {
+    if (tg.telegram_enabled && tg.telegram_token && tg.telegram_chat_id) {
+      badge.textContent = 'Ativo';
+      badge.style.background = 'rgba(34, 197, 94, 0.15)';
+      badge.style.color = '#4ade80';
+    } else {
+      badge.textContent = 'Desativado';
+      badge.style.background = '#1e293b';
+      badge.style.color = '#94a3b8';
+    }
+  }
 
   renderPaymentsAccordion(payments, blocked);
   renderVisitsAccordion(visits, blocked);
@@ -731,6 +801,96 @@ async function addBlockIpManual() {
   msgEl.textContent = `IP ${ip} bloqueado com sucesso!`;
   msgEl.style.color = '#86efac';
   loadAll();
+}
+
+async function saveTelegramConfig() {
+  const token = document.getElementById('tgToken').value.trim();
+  const chatId = document.getElementById('tgChatId').value.trim();
+  const enabled = document.getElementById('tgEnabled').checked;
+  const notifyVisits = document.getElementById('tgNotifyVisits').checked;
+  const notifyPayments = document.getElementById('tgNotifyPayments').checked;
+  const msgEl = document.getElementById('tgMsg');
+
+  if (enabled && (!token || !chatId)) {
+    msgEl.textContent = 'Para ativar o bot, preencha o Token do Bot e o Chat ID.';
+    msgEl.style.color = '#f87171';
+    return;
+  }
+
+  msgEl.textContent = 'Salvando e sincronizando configurações do Telegram...';
+  msgEl.style.color = '#93c5fd';
+
+  const tgConfig = {
+    telegram_token: token,
+    telegram_chat_id: chatId,
+    telegram_enabled: enabled,
+    telegram_notify_visits: notifyVisits,
+    telegram_notify_payments: notifyPayments
+  };
+
+  if (window.SyncDB) {
+    await window.SyncDB.saveTelegram(tgConfig);
+  } else {
+    localStorage.setItem(STORAGE_KEYS.TELEGRAM, JSON.stringify(tgConfig));
+  }
+
+  msgEl.textContent = 'Configurações do Telegram salvas e sincronizadas!';
+  msgEl.style.color = '#86efac';
+
+  const badge = document.getElementById('tgBadgeStatus');
+  if (badge) {
+    if (enabled && token && chatId) {
+      badge.textContent = 'Ativo';
+      badge.style.background = 'rgba(34, 197, 94, 0.15)';
+      badge.style.color = '#4ade80';
+    } else {
+      badge.textContent = 'Desativado';
+      badge.style.background = '#1e293b';
+      badge.style.color = '#94a3b8';
+    }
+  }
+}
+
+async function testTelegramConnection() {
+  const token = document.getElementById('tgToken').value.trim();
+  const chatId = document.getElementById('tgChatId').value.trim();
+  const msgEl = document.getElementById('tgMsg');
+
+  if (!token || !chatId) {
+    msgEl.textContent = 'Preencha o Token do Bot e o Chat ID antes de testar.';
+    msgEl.style.color = '#f87171';
+    return;
+  }
+
+  msgEl.textContent = 'Enviando mensagem de teste para o Telegram...';
+  msgEl.style.color = '#93c5fd';
+
+  const testMessage = `🔔 <b>TESTE DE CONEXÃO TELEGRAM</b>\n━━━━━━━━━━━━━━━━━━━━\n✅ Sincronização do bot ativa com sucesso!\n⏰ Data/Hora: ${new Date().toLocaleString('pt-BR')}\n⚡ Circuito Blue Run - Painel Administrativo`;
+
+  let result = null;
+  if (window.SyncDB) {
+    result = await window.SyncDB.sendTelegramDirect(testMessage, {
+      telegram_token: token,
+      telegram_chat_id: chatId,
+      telegram_enabled: true
+    });
+  } else {
+    try {
+      const fd = new FormData();
+      fd.append('action', 'test_telegram');
+      const r = await fetch('/api.php', { method: 'POST', body: fd });
+      result = await r.json();
+    } catch(e) {}
+  }
+
+  if (result && (result.ok || result.message_id || (result.result && result.result.message_id))) {
+    msgEl.textContent = '✅ Mensagem enviada com sucesso! Verifique seu Telegram.';
+    msgEl.style.color = '#86efac';
+  } else {
+    const err = (result && (result.description || result.error)) || 'Falha ao conectar com o Telegram. Verifique Token e Chat ID.';
+    msgEl.textContent = '❌ ' + err;
+    msgEl.style.color = '#f87171';
+  }
 }
 
 async function savePix() {
