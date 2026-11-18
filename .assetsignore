@@ -1,0 +1,10 @@
+.git
+.github
+*.php
+LEIA-ME-HOSPEDAGEM.txt
+.htaccess
+data/
+node_modules
+wrangler.jsonc
+package.json
+package-lock.json

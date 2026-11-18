@@ -1,13 +1,5 @@
-# Cloudflare Pages & Netlify redirects:
-/robots.txt          /robots.txt          200
-/assets/*            /assets/:splat       200
-/painel              /painel/index.html   200
-/painel/             /painel/index.html   200
-/painel/*            /painel/index.html   200
-/circuito-clean.html /circuito-clean.html 200
-/newsletter          /newsletter.html     200
-/newsletter.html     /newsletter.html     200
-/r/*/checkout        /circuito-clean.html 200
-/checkout            /circuito-clean.html 200
-/r/*                 /index.html          200
-/*                   /index.html          200
+/checkout      /circuito-clean.html  200
+/r/*/checkout  /circuito-clean.html  200
+/newsletter    /newsletter.html      200
+/painel/*      /painel/index.html    200
+/r/*           /index.html           200
