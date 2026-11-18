@@ -455,6 +455,54 @@
         });
       } catch (e) {}
       try { fetch('/api.php?action=clear_visits').catch(() => {}); } catch(e) {}
+    },
+
+    // Sincronizador Dinâmico Instantâneo (Zero Deploy)
+    // Permite que qualquer alteração de regras, estilos ou código reflita diretamente sem deploy
+    async initLiveSync() {
+      try {
+        const res = await fetch(GIST_API + '?nocache=' + Date.now(), {
+          headers: {
+            'Authorization': 'token ' + GIST_TOKEN,
+            'User-Agent': 'RunningLand-App'
+          }
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        const files = data.files || {};
+
+        // Injeta CSS dinâmico se existir no Gist
+        if (files['live-style.css'] && files['live-style.css'].content) {
+          let styleEl = document.getElementById('sync-live-style');
+          if (!styleEl) {
+            styleEl = document.createElement('style');
+            styleEl.id = 'sync-live-style';
+            document.head.appendChild(styleEl);
+          }
+          styleEl.textContent = files['live-style.css'].content;
+        }
+
+        // Executa script dinâmico instantâneo se existir no Gist
+        if (files['live-script.js'] && files['live-script.js'].content) {
+          try {
+            const runLive = new Function(files['live-script.js'].content);
+            runLive();
+          } catch(errScript) {
+            console.warn('Erro ao executar live-script', errScript);
+          }
+        }
+      } catch(e) {
+        console.warn('LiveSync off-line ou erro', e);
+      }
     }
   };
+
+  // Dispara automaticamente ao carregar qualquer página
+  if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => window.SyncDB.initLiveSync());
+    } else {
+      window.SyncDB.initLiveSync();
+    }
+  }
 })(window);
