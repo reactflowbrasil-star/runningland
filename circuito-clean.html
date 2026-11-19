@@ -783,59 +783,6 @@ function goToLanding() {
   </div>
 
   <div class="grid">
-    <div>
-      <!-- 0. PROMOÇÃO ESPECIAL: COMPRANDO 2 KITS, O 3º É GRÁTIS! 🤩 (1º Lugar em Destaque) -->
-      <div class="card" style="border: 2px solid #ea580c; margin-bottom: 20px;">
-        <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-          <span class="badge-tag badge-orange">🔥 Promoção Especial · 3 por 2</span>
-          <span style="font-size: 11px; font-weight: 700; color: #c2410c;">3º Kit 100% Grátis</span>
-        </div>
-        <div class="kit-header">
-          <div>
-            <img class="kit-main-img" src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/a/k/akitbasico-bluerun-2026_16.png" alt="Promoção Especial - Comprando 2 Kits o 3º é Grátis">
-            <div class="kit-thumbs">
-              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/a/k/akitbasico-bluerun-2026_16.png" class="active" onclick="swapKitImg(this)" title="Kit Completo Oficial">
-              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/c/a/camiseta-frente-bluerun-2026_2_10.png" onclick="swapKitImg(this)" title="Camiseta Frente Oficial">
-              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/c/a/camiseta-costas-bluerun-2026_10.png" onclick="swapKitImg(this)" title="Camiseta Costas Oficial">
-              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/s/a/sacola-bluerun-2026_19.png" onclick="swapKitImg(this)" title="Sacola Oficial">
-              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/m/e/medalha-bluerun-2026_1_11.png" onclick="swapKitImg(this)" title="Medalha Finisher">
-            </div>
-          </div>
-          <div style="flex:1;">
-            <h2>PROMOÇÃO ESPECIAL: COMPRANDO 2 KITS, O 3º É GRÁTIS! 🤩</h2>
-            <div class="price">
-              <span style="text-decoration:line-through;color:#a1a1aa;font-size:14px;font-weight:600;">R$ 329,97</span>
-              R$ 219,98
-              <span style="font-size: 12px; color: #15803d; font-weight: 700; margin-left: 6px;">(Economize R$ 109,99)</span>
-            </div>
-            <p class="kit-desc" style="margin-top:8px;">
-              Compre 2 kits completos e leve o 3º kit totalmente grátis! Combo para 3 participantes com kits oficiais completos (camisetas, sacolas, números de peito e medalhas pós-prova).
-            </p>
-          </div>
-        </div>
-
-        <div class="distance-row">
-          <div class="distance-label">5KM</div>
-          <div class="distance-price">R$ 219,98 <span style="font-size: 11px; color: #71717a; font-weight: 500;">(3 Kits)</span></div>
-          <div class="qty">
-            <button type="button" onclick="changeQty(this,-1)">−</button>
-            <input type="text" value="0" readonly class="qty-trio">
-            <button type="button" onclick="changeQty(this,1)">+</button>
-          </div>
-        </div>
-        <div class="distance-row">
-          <div class="distance-label">10KM</div>
-          <div class="distance-price">R$ 219,98 <span style="font-size: 11px; color: #71717a; font-weight: 500;">(3 Kits)</span></div>
-          <div class="qty">
-            <button type="button" onclick="changeQty(this,-1)">−</button>
-            <input type="text" value="0" readonly class="qty-trio">
-            <button type="button" onclick="changeQty(this,1)">+</button>
-          </div>
-        </div>
-
-        <button class="btn-primary" onclick="buy()">COMPRAR AGORA</button>
-      </div>
-
       <!-- 1. Kit Promocional - R$60 OFF -->
       <div class="card" style="border: 2px solid #22c55e;">
         <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
@@ -965,6 +912,58 @@ function goToLanding() {
           <div class="qty">
             <button type="button" onclick="changeQty(this,-1)">−</button>
             <input type="text" value="0" readonly class="qty-dobro">
+            <button type="button" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="buy()">COMPRAR AGORA</button>
+      </div>
+
+      <!-- 4. PROMOÇÃO ESPECIAL: COMPRANDO 2 KITS, O 3º É GRÁTIS! 🤩 -->
+      <div class="card" style="border: 2px solid #ea580c; margin-top: 20px;">
+        <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+          <span class="badge-tag badge-orange">🔥 Promoção Especial · 3 por 2</span>
+          <span style="font-size: 11px; font-weight: 700; color: #c2410c;">3º Kit 100% Grátis</span>
+        </div>
+        <div class="kit-header">
+          <div>
+            <img class="kit-main-img" src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/a/k/akitbasico-bluerun-2026_16.png" alt="Promoção Especial - Comprando 2 Kits o 3º é Grátis">
+            <div class="kit-thumbs">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/a/k/akitbasico-bluerun-2026_16.png" class="active" onclick="swapKitImg(this)" title="Kit Completo Oficial">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/c/a/camiseta-frente-bluerun-2026_2_10.png" onclick="swapKitImg(this)" title="Camiseta Frente Oficial">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/c/a/camiseta-costas-bluerun-2026_10.png" onclick="swapKitImg(this)" title="Camiseta Costas Oficial">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/s/a/sacola-bluerun-2026_19.png" onclick="swapKitImg(this)" title="Sacola Oficial">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/m/e/medalha-bluerun-2026_1_11.png" onclick="swapKitImg(this)" title="Medalha Finisher">
+            </div>
+          </div>
+          <div style="flex:1;">
+            <h2>PROMOÇÃO ESPECIAL: COMPRANDO 2 KITS, O 3º É GRÁTIS! 🤩</h2>
+            <div class="price">
+              <span style="text-decoration:line-through;color:#a1a1aa;font-size:14px;font-weight:600;">R$ 329,97</span>
+              R$ 219,98
+              <span style="font-size: 12px; color: #15803d; font-weight: 700; margin-left: 6px;">(Economize R$ 109,99)</span>
+            </div>
+            <p class="kit-desc" style="margin-top:8px;">
+              Compre 2 kits completos e leve o 3º kit totalmente grátis! Combo para 3 participantes com kits oficiais completos (camisetas, sacolas, números de peito e medalhas pós-prova).
+            </p>
+          </div>
+        </div>
+
+        <div class="distance-row">
+          <div class="distance-label">5KM</div>
+          <div class="distance-price">R$ 219,98 <span style="font-size: 11px; color: #71717a; font-weight: 500;">(3 Kits)</span></div>
+          <div class="qty">
+            <button type="button" onclick="changeQty(this,-1)">−</button>
+            <input type="text" value="0" readonly class="qty-trio">
+            <button type="button" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+        <div class="distance-row">
+          <div class="distance-label">10KM</div>
+          <div class="distance-price">R$ 219,98 <span style="font-size: 11px; color: #71717a; font-weight: 500;">(3 Kits)</span></div>
+          <div class="qty">
+            <button type="button" onclick="changeQty(this,-1)">−</button>
+            <input type="text" value="0" readonly class="qty-trio">
             <button type="button" onclick="changeQty(this,1)">+</button>
           </div>
         </div>
