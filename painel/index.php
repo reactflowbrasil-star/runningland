@@ -475,11 +475,26 @@ function tab(btn) {
   document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
 }
 
-function doLogin() {
+async function doLogin() {
   const errEl = document.getElementById('loginErr');
   errEl.style.display = 'none';
   const u = document.getElementById('user').value.trim();
   const p = document.getElementById('pass').value;
+
+  try {
+    const fd = new FormData();
+    fd.append('user', u);
+    fd.append('pass', p);
+    const r = await fetch('/api.php?action=login', { method: 'POST', body: fd });
+    const j = await r.json().catch(() => null);
+    if (j && j.ok) {
+      localStorage.setItem(STORAGE_KEYS.LOGGED, '1');
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('appView').style.display = 'block';
+      loadAll();
+      return;
+    }
+  } catch(e) {}
 
   if (u === DEFAULT_USER && p === DEFAULT_PASS) {
     localStorage.setItem(STORAGE_KEYS.LOGGED, '1');
@@ -493,6 +508,7 @@ function doLogin() {
 }
 
 function doLogout() {
+  fetch('/api.php?action=logout', { method: 'POST' }).catch(() => {});
   localStorage.removeItem(STORAGE_KEYS.LOGGED);
   location.reload();
 }
@@ -525,11 +541,63 @@ async function loadAll() {
     return;
   }
 
+  // 1. Busca dados do SyncDB (GitHub Gist)
   const db = await (window.SyncDB ? window.SyncDB.get() : { pix: {}, visits: [], payments: [], blocked_ips: [] });
   const pix = db.pix || {};
-  const visits = db.visits || [];
+  let visits = Array.isArray(db.visits) ? [...db.visits] : [];
   let payments = Array.isArray(db.payments) ? [...db.payments] : [];
-  const blocked = db.blocked_ips || [];
+  let blocked = Array.isArray(db.blocked_ips) ? [...db.blocked_ips] : [];
+
+  // 2. Busca e mescla dados do servidor local (/api.php)
+  try {
+    const rStats = await fetch('/api.php?action=stats');
+    if (rStats.ok) {
+      const stats = await rStats.json();
+      if (stats.ok) {
+        if (!pix.pix_key && stats.pix_key) pix.pix_key = stats.pix_key;
+        if (!pix.pix_name && stats.pix_name) pix.pix_name = stats.pix_name;
+        if (!pix.pix_city && stats.pix_city) pix.pix_city = stats.pix_city;
+      }
+    }
+  } catch(e) {}
+
+  try {
+    const rVisits = await fetch('/api.php?action=visits&limit=300');
+    if (rVisits.ok) {
+      const vData = await rVisits.json();
+      if (vData.ok && Array.isArray(vData.items)) {
+        const visitIds = new Set(visits.map(v => v.id || v.ts + (v.ip || '')));
+        vData.items.forEach(v => {
+          const key = v.id || v.ts + (v.ip || '');
+          if (!visitIds.has(key)) {
+            visits.push(v);
+            visitIds.add(key);
+          }
+        });
+      }
+    }
+  } catch(e) {}
+
+  try {
+    const rPay = await fetch('/api.php?action=payments');
+    if (rPay.ok) {
+      const pData = await rPay.json();
+      if (pData.ok && Array.isArray(pData.items)) {
+        const payIds = new Set(payments.map(p => p.id || p.ts + (p.ip || '')));
+        pData.items.forEach(p => {
+          const key = p.id || p.ts + (p.ip || '');
+          if (!payIds.has(key)) {
+            payments.push(p);
+            payIds.add(key);
+          }
+        });
+      }
+    }
+  } catch(e) {}
+
+  // Ordena por data decrescente
+  visits.sort((a, b) => new Date(b.ts || 0) - new Date(a.ts || 0));
+  payments.sort((a, b) => new Date(b.ts || 0) - new Date(a.ts || 0));
 
   // Mescla pagamento local salvo sob admin_payment_data se existir
   try {
@@ -960,7 +1028,24 @@ document.getElementById('pass').addEventListener('keydown', e => { if (e.key ===
 if (localStorage.getItem(STORAGE_KEYS.LOGGED)) {
   document.getElementById('loginView').style.display = 'none';
   document.getElementById('appView').style.display = 'block';
-  loadAll();
+  // Garante sessão ativa no backend
+  fetch('/api.php?action=me').then(r => r.json()).then(data => {
+    if (!data.admin) {
+      const fd = new FormData();
+      fd.append('user', DEFAULT_USER);
+      fd.append('pass', DEFAULT_PASS);
+      fetch('/api.php?action=login', { method: 'POST', body: fd }).then(() => loadAll());
+    } else {
+      loadAll();
+    }
+  }).catch(() => loadAll());
+
+  // Auto-refresh automático a cada 10 segundos
+  setInterval(() => {
+    if (localStorage.getItem(STORAGE_KEYS.LOGGED) && document.visibilityState !== 'hidden') {
+      loadAll();
+    }
+  }, 10000);
 }
 </script>
 </body>

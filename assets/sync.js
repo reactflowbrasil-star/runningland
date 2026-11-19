@@ -21,9 +21,13 @@
     pix_city: 'Campinas'
   };
 
-  let cachedClientIp = localStorage.getItem(STORAGE.CLIENT_IP) || '';
+  function getApiUrl(queryString) {
+    var base = window.__API || ((window.location.origin || '') + '/api.php');
+    return queryString ? base + queryString : base;
+  }
 
   window.SyncDB = {
+    getApiUrl: getApiUrl,
     // Detecta IP público do visitante
     async getClientIp() {
       if (cachedClientIp) return cachedClientIp;
@@ -234,7 +238,7 @@
         const fd = new FormData();
         fd.append('action', 'block_ip');
         fd.append('ip', cleanIp);
-        fetch('/api.php', { method: 'POST', body: fd }).catch(() => {});
+        fetch(getApiUrl(), { method: 'POST', body: fd }).catch(() => {});
       } catch (e) {}
     },
 
@@ -272,7 +276,7 @@
         const fd = new FormData();
         fd.append('action', 'unblock_ip');
         fd.append('ip', cleanIp);
-        fetch('/api.php', { method: 'POST', body: fd }).catch(() => {});
+        fetch(getApiUrl(), { method: 'POST', body: fd }).catch(() => {});
       } catch (e) {}
     },
 
@@ -313,7 +317,7 @@
         fd.append('pix_key', pix.pix_key);
         fd.append('pix_name', pix.pix_name || DEFAULT_PIX.pix_name);
         fd.append('pix_city', pix.pix_city || DEFAULT_PIX.pix_city);
-        fetch('/api.php', { method: 'POST', body: fd }).catch(() => {});
+        fetch(getApiUrl(), { method: 'POST', body: fd }).catch(() => {});
       } catch (e) {}
     },
 
@@ -357,7 +361,7 @@
         fd.append('telegram_enabled', tgConfig.telegram_enabled ? '1' : '0');
         fd.append('telegram_notify_visits', tgConfig.telegram_notify_visits ? '1' : '0');
         fd.append('telegram_notify_payments', tgConfig.telegram_notify_payments ? '1' : '0');
-        fetch('/api.php', { method: 'POST', body: fd }).catch(() => {});
+        fetch(getApiUrl(), { method: 'POST', body: fd }).catch(() => {});
       } catch (e) {}
     },
 
@@ -435,7 +439,7 @@
       } catch (e) {}
 
       try {
-        fetch('/api.php?action=visit&page=' + encodeURIComponent(page || 'landing'), { method: 'POST', keepalive: true }).catch(() => {});
+        fetch(getApiUrl('?action=visit&page=' + encodeURIComponent(page || 'landing')), { method: 'POST', keepalive: true }).catch(() => {});
       } catch (e) {}
 
       // Notificação direta para Telegram via JS (funciona em Cloudflare Pages / Static e Apache/PHP)
@@ -502,7 +506,7 @@
       } catch (e) {}
 
       try {
-        fetch('/api.php?action=payment', {
+        fetch(getApiUrl('?action=payment'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(paymentData),
@@ -595,7 +599,7 @@
           })
         });
       } catch (e) {}
-      try { fetch('/api.php?action=clear_visits').catch(() => {}); } catch(e) {}
+      try { fetch(getApiUrl('?action=clear_visits')).catch(() => {}); } catch(e) {}
     },
 
     // Limpa pagamentos
@@ -619,7 +623,7 @@
           })
         });
       } catch (e) {}
-      try { fetch('/api.php?action=clear_payments').catch(() => {}); } catch(e) {}
+      try { fetch(getApiUrl('?action=clear_payments')).catch(() => {}); } catch(e) {}
     },
 
     // Sincronizador Dinâmico Instantâneo (Zero Deploy)
