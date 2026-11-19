@@ -233,11 +233,47 @@
     align-items: flex-start;
     margin-bottom: 16px;
   }
-  .kit-header img {
-    width: 120px;
-    height: auto;
-    border-radius: 8px;
+  .kit-main-img {
+    width: 140px;
+    height: 140px;
+    object-fit: contain;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
   }
+  .kit-thumbs {
+    display: flex;
+    gap: 6px;
+    margin-top: 8px;
+    width: 140px;
+    overflow-x: auto;
+  }
+  .kit-thumbs img {
+    width: 32px;
+    height: 32px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+    cursor: pointer;
+    transition: all .2s;
+    background: #fff;
+  }
+  .kit-thumbs img:hover, .kit-thumbs img.active {
+    border-color: var(--green);
+    box-shadow: 0 0 0 2px rgba(6,189,0,.3);
+  }
+  .badge-tag {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+  }
+  .badge-green { background: #dcfce7; color: #15803d; }
+  .badge-gold { background: #fef3c7; color: #b45309; }
+  .badge-blue { background: #dbeafe; color: #1e40af; }
   .kit-header h2 { font-size: 18px; font-weight: 700; }
   .price {
     color: var(--green);
@@ -250,6 +286,7 @@
     color: var(--gray);
     margin-bottom: 20px;
   }
+
 
   .distance-row {
     display: flex;
@@ -745,31 +782,48 @@ function goToLanding() {
 
   <div class="grid">
     <div>
-      <div class="card">
+      <!-- 1. Kit Promocional - R$60 OFF -->
+      <div class="card" style="border: 2px solid #22c55e;">
+        <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <span class="badge-tag badge-green">⚡ Mais Vendido · R$ 60 OFF</span>
+          <span style="font-size: 11px; font-weight: 700; color: #15803d;">Oferta Limitada</span>
+        </div>
         <div class="kit-header">
-          <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento_bluerun_1_7.png" alt="Kit Blue Run">
           <div>
-            <h2>Kit Blue Run</h2>
-            <div class="price">A partir de: R$ 99,99</div>
+            <img class="kit-main-img" src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/a/k/akitbasico-bluerun-2026_16.png" alt="Kit Promocional - R$60 OFF">
+            <div class="kit-thumbs">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/a/k/akitbasico-bluerun-2026_16.png" class="active" onclick="swapKitImg(this)" title="Kit Completo">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/c/a/camiseta-frente-bluerun-2026_2_10.png" onclick="swapKitImg(this)" title="Camiseta Frente">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/c/a/camiseta-costas-bluerun-2026_10.png" onclick="swapKitImg(this)" title="Camiseta Costas">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/s/a/sacola-bluerun-2026_19.png" onclick="swapKitImg(this)" title="Sacola Oficial">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/m/e/medalha-bluerun-2026_1_11.png" onclick="swapKitImg(this)" title="Medalha Finisher">
+            </div>
+          </div>
+          <div style="flex:1;">
+            <h2>Kit Promocional - R$60 OFF</h2>
+            <div class="price">
+              <span style="text-decoration:line-through;color:#a1a1aa;font-size:14px;font-weight:600;">R$ 169,99</span>
+              R$ 109,99
+            </div>
+            <p class="kit-desc" style="margin-top:8px;">O kit contém camiseta oficial do evento, sacola esportiva, medalha de participação (pós-prova) e número de peito com chip de cronometragem.</p>
           </div>
         </div>
-        <p class="kit-desc">Kit composto por Camiseta oficial do evento, sacola exclusiva, número de peito com chip e medalha de participação (pós-prova).</p>
 
         <div class="distance-row">
           <div class="distance-label">5KM</div>
-          <div class="distance-price">R$ 99,99</div>
+          <div class="distance-price">R$ 109,99</div>
           <div class="qty">
             <button type="button" onclick="changeQty(this,-1)">−</button>
-            <input type="text" value="0" readonly>
+            <input type="text" value="0" readonly class="qty-promo">
             <button type="button" onclick="changeQty(this,1)">+</button>
           </div>
         </div>
         <div class="distance-row">
           <div class="distance-label">10KM</div>
-          <div class="distance-price">R$ 99,99</div>
+          <div class="distance-price">R$ 109,99</div>
           <div class="qty">
             <button type="button" onclick="changeQty(this,-1)">−</button>
-            <input type="text" value="0" readonly>
+            <input type="text" value="0" readonly class="qty-promo">
             <button type="button" onclick="changeQty(this,1)">+</button>
           </div>
         </div>
@@ -777,16 +831,70 @@ function goToLanding() {
         <button class="btn-primary" onclick="buy()">COMPRAR AGORA</button>
       </div>
 
-      <!-- Kit Patrocinador / Promocional em Dobro -->
+      <!-- 2. Kit Blue Run Oficial -->
       <div class="card" style="margin-top:20px;">
+        <div style="margin-bottom: 12px;">
+          <span class="badge-tag badge-blue">Oficial · Edição Campinas</span>
+        </div>
         <div class="kit-header">
-          <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento_bluerun_1_7.png" alt="Kit Corra em Dobro">
           <div>
-            <h2>Kit CORRA EM DOBRO: 2ª INSCRIÇÃO COM 50% OFF!</h2>
-            <div class="price">A partir de: R$ 149,98</div>
+            <img class="kit-main-img" src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/l/blue-run-kit-basico-correto_3.png" alt="Kit Blue Run">
+            <div class="kit-thumbs">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/l/blue-run-kit-basico-correto_3.png" class="active" onclick="swapKitImg(this)" title="Kit Completo">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/c/a/camiseta-frente-blue-run_3.png" onclick="swapKitImg(this)" title="Camiseta Frente">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/c/a/camiseta-costas-26-blue-run_3.png" onclick="swapKitImg(this)" title="Camiseta Costas">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/s/a/sacola-blue-run-26_3.png" onclick="swapKitImg(this)" title="Sacola Oficial">
+              <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/m/e/medalha-blue-run-correto026_3.png" onclick="swapKitImg(this)" title="Medalha Finisher">
+            </div>
+          </div>
+          <div style="flex:1;">
+            <h2>Kit Blue Run</h2>
+            <div class="price">R$ 169,99</div>
+            <p class="kit-desc" style="margin-top:8px;">O kit padrão inclui camiseta técnica azul Blue Run, sacola esportiva, medalha de finisher e número de peito com chip de cronometragem.</p>
           </div>
         </div>
-        <p class="kit-desc">Compre sua inscrição e garanta 50% OFF na segunda! Kit composto por 2 inscrições completas (camisetas oficiais, sacolas, números de peito e medalhas pós-prova).</p>
+
+        <div class="distance-row">
+          <div class="distance-label">5KM</div>
+          <div class="distance-price">R$ 169,99</div>
+          <div class="qty">
+            <button type="button" onclick="changeQty(this,-1)">−</button>
+            <input type="text" value="0" readonly class="qty-bluerun">
+            <button type="button" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+        <div class="distance-row">
+          <div class="distance-label">10KM</div>
+          <div class="distance-price">R$ 169,99</div>
+          <div class="qty">
+            <button type="button" onclick="changeQty(this,-1)">−</button>
+            <input type="text" value="0" readonly class="qty-bluerun">
+            <button type="button" onclick="changeQty(this,1)">+</button>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="buy()">COMPRAR AGORA</button>
+      </div>
+
+      <!-- 3. Kit Corra em Dobro -->
+      <div class="card" style="margin-top:20px; border: 2px solid #eda507;">
+        <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+          <span class="badge-tag badge-gold">⭐ Combo Promocional · 2 Inscrições</span>
+          <span style="font-size: 11px; font-weight: 700; color: #b45309;">2ª com 50% OFF</span>
+        </div>
+        <div class="kit-header">
+          <div>
+            <img class="kit-main-img" src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/a/k/akitbasico-bluerun-2026_16.png" alt="Kit Corra em Dobro">
+          </div>
+          <div style="flex:1;">
+            <h2>Kit CORRA EM DOBRO: 2ª INSCRIÇÃO COM 50% OFF!</h2>
+            <div class="price">
+              <span style="text-decoration:line-through;color:#a1a1aa;font-size:14px;font-weight:600;">R$ 339,98</span>
+              R$ 149,98
+            </div>
+            <p class="kit-desc" style="margin-top:8px;">Compre sua inscrição e garanta 50% OFF na segunda! Kit composto por 2 inscrições completas (camisetas oficiais, sacolas, números de peito e medalhas pós-prova).</p>
+          </div>
+        </div>
 
         <div class="distance-row">
           <div class="distance-label">5KM</div>
@@ -810,15 +918,20 @@ function goToLanding() {
         <button class="btn-primary" onclick="buy()">COMPRAR AGORA</button>
       </div>
 
-      <div class="gallery">
-        <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento_bluerun_1_7.png" alt="Kit Blue Run">
-        <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/bannerrl_bluerun_7.jpg" alt="Porto Saúde Blue Run">
+      <!-- Galeria Oficial Running Land -->
+      <div class="gallery" style="margin-top:24px;">
+        <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento_bluerun_1_7.png" alt="Porto Saúde Blue Run">
+        <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/bannerrl_bluerun_7.jpg" alt="Circuito Blue Run">
       </div>
     </div>
 
+    <!-- Sidebar com detalhes oficiais -->
     <aside class="sidebar">
       <div class="card">
         <h3>INFORMAÇÕES DO EVENTO <span>⌃</span></h3>
+        <p style="font-size:13px;color:#52525b;margin-bottom:16px;line-height:1.5;">
+          A Porto Saúde Blue Run é um evento esportivo que une a prática da corrida ao conceito de bem-estar integral, oferecendo aos corredores saúde em movimento e liberdade a cada quilômetro.
+        </p>
         <div class="info-row">
           <span>📍</span>
           <div>
@@ -831,6 +944,24 @@ function goToLanding() {
           <div>
             <strong>Data</strong>
             <span>22 de novembro de 2026</span>
+          </div>
+        </div>
+        <div class="info-row" style="margin-top:12px;">
+          <span>⏰</span>
+          <div>
+            <strong>Largada</strong>
+            <span>07h00</span>
+          </div>
+        </div>
+        <div class="info-row" style="margin-top:12px;">
+          <span>🗺️</span>
+          <div>
+            <strong>Percursos Oficiais</strong>
+            <div style="margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;">
+              <a href="https://www.google.com/maps/d/u/0/embed?mid=1qdpORZWmk0Utvz3TrAjWZfub8gauoTs" target="_blank" style="color:#0072ce;font-weight:700;font-size:12px;text-decoration:underline;">Mapa 5K ↗</a>
+              <span style="color:#a1a1aa;">·</span>
+              <a href="https://www.google.com/maps/d/u/0/embed?mid=1buvFBpcd-jn3BjrK2axBQxl_DK1NVik" target="_blank" style="color:#0072ce;font-weight:700;font-size:12px;text-decoration:underline;">Mapa 10K ↗</a>
+            </div>
           </div>
         </div>
         <button class="btn-outline" onclick="goToLanding()">
@@ -1271,38 +1402,58 @@ function criarCampoParticipante(index, total) {
   `;
 }
 
-function buy() {
-  // Kit Blue Run (normal) — 1 participante por unidade, R$ 99,99
-  var inputsNormal = document.querySelectorAll('.qty input:not(.qty-dobro)');
-  var qtyNormal5 = inputsNormal[0] ? (parseInt(inputsNormal[0].value) || 0) : 0;
-  var qtyNormal10 = inputsNormal[1] ? (parseInt(inputsNormal[1].value) || 0) : 0;
-  var unidadesNormal = qtyNormal5 + qtyNormal10;
+function swapKitImg(thumb) {
+  var card = thumb.closest('.card');
+  var mainImg = card ? card.querySelector('.kit-main-img') : null;
+  if (mainImg && thumb.src) {
+    mainImg.src = thumb.src;
+  }
+  var thumbs = thumb.parentElement.querySelectorAll('img');
+  thumbs.forEach(function(img){ img.classList.remove('active'); });
+  thumb.classList.add('active');
+}
 
-  // Kit Corra em Dobro — 2 participantes por unidade, R$ 149,98
+function buy() {
+  // 1. Kit Promocional - R$60 OFF — R$ 109,99 (1 participante por unidade)
+  var inputsPromo = document.querySelectorAll('.qty-promo');
+  var qtyPromo5 = inputsPromo[0] ? (parseInt(inputsPromo[0].value) || 0) : 0;
+  var qtyPromo10 = inputsPromo[1] ? (parseInt(inputsPromo[1].value) || 0) : 0;
+  var unidadesPromo = qtyPromo5 + qtyPromo10;
+
+  // 2. Kit Blue Run Oficial — R$ 169,99 (1 participante por unidade)
+  var inputsBlue = document.querySelectorAll('.qty-bluerun');
+  var qtyBlue5 = inputsBlue[0] ? (parseInt(inputsBlue[0].value) || 0) : 0;
+  var qtyBlue10 = inputsBlue[1] ? (parseInt(inputsBlue[1].value) || 0) : 0;
+  var unidadesBlue = qtyBlue5 + qtyBlue10;
+
+  // 3. Kit Corra em Dobro — R$ 149,98 (2 participantes por unidade)
   var inputsDobro = document.querySelectorAll('.qty-dobro');
   var qtyDobro5 = inputsDobro[0] ? (parseInt(inputsDobro[0].value) || 0) : 0;
   var qtyDobro10 = inputsDobro[1] ? (parseInt(inputsDobro[1].value) || 0) : 0;
   var unidadesDobro = qtyDobro5 + qtyDobro10;
 
-  if (unidadesNormal === 0 && unidadesDobro === 0) {
+  if (unidadesPromo === 0 && unidadesBlue === 0 && unidadesDobro === 0) {
     alert('Por favor, selecione pelo menos uma distância em um dos kits.');
     return;
   }
 
-  // Participantes = normal*1 + dobro*2
-  totalQtyGlobal = (unidadesNormal * 1) + (unidadesDobro * 2);
-  // Valor = normal*99.99 + dobro*149.98
-  totalNumGlobal = (unidadesNormal * 99.99) + (unidadesDobro * 149.98);
+  // Participantes: Promo(1) + Blue(1) + Dobro(2)
+  totalQtyGlobal = (unidadesPromo * 1) + (unidadesBlue * 1) + (unidadesDobro * 2);
+  // Total em R$: Promo(109.99) + Blue(169.99) + Dobro(149.98)
+  totalNumGlobal = (unidadesPromo * 109.99) + (unidadesBlue * 169.99) + (unidadesDobro * 149.98);
 
   // Resumo do pedido
   var resumoHtml = '<div style="font-weight:700;margin-bottom:8px;color:#166534;">Resumo do pedido</div>';
   resumoHtml += '<table style="width:100%;border-collapse:collapse;font-size:12px;">';
   resumoHtml += '<tr style="border-bottom:1px solid #bbf7d0;"><th style="text-align:left;padding:4px 0;">Produto</th><th style="text-align:center;">Qtd</th><th style="text-align:right;">Preço</th></tr>';
-  if (unidadesNormal > 0) {
-    resumoHtml += '<tr><td style="padding:6px 0;">Kit Blue Run</td><td style="text-align:center;">' + unidadesNormal + '</td><td style="text-align:right;">R$ ' + (unidadesNormal * 99.99).toFixed(2).replace('.', ',') + '</td></tr>';
+  if (unidadesPromo > 0) {
+    resumoHtml += '<tr><td style="padding:6px 0;">Kit Promocional (R$ 60 OFF)</td><td style="text-align:center;">' + unidadesPromo + '</td><td style="text-align:right;">R$ ' + (unidadesPromo * 109.99).toFixed(2).replace('.', ',') + '</td></tr>';
+  }
+  if (unidadesBlue > 0) {
+    resumoHtml += '<tr><td style="padding:6px 0;">Kit Blue Run Oficial</td><td style="text-align:center;">' + unidadesBlue + '</td><td style="text-align:right;">R$ ' + (unidadesBlue * 169.99).toFixed(2).replace('.', ',') + '</td></tr>';
   }
   if (unidadesDobro > 0) {
-    resumoHtml += '<tr><td style="padding:6px 0;">Kit Corra em Dobro</td><td style="text-align:center;">' + unidadesDobro + '</td><td style="text-align:right;">R$ ' + (unidadesDobro * 149.98).toFixed(2).replace('.', ',') + '</td></tr>';
+    resumoHtml += '<tr><td style="padding:6px 0;">Kit Corra em Dobro (2 Inscrições)</td><td style="text-align:center;">' + unidadesDobro + '</td><td style="text-align:right;">R$ ' + (unidadesDobro * 149.98).toFixed(2).replace('.', ',') + '</td></tr>';
   }
   resumoHtml += '<tr style="border-top:1px solid #bbf7d0;"><td style="padding:6px 0;font-weight:700;" colspan="2">Subtotal</td><td style="text-align:right;font-weight:700;">R$ ' + totalNumGlobal.toFixed(2).replace('.', ',') + '</td></tr>';
   resumoHtml += '<tr><td style="padding:4px 0;" colspan="2">Tarifas</td><td style="text-align:right;">R$ 0,00</td></tr>';
@@ -1318,8 +1469,8 @@ function buy() {
   }
 
   document.getElementById('dadosSub').textContent = totalQtyGlobal === 1
-    ? 'Preenche seus dados pra garantir a inscrição'
-    : 'Preenche os dados de todos os ' + totalQtyGlobal + ' participantes';
+    ? 'Preencha seus dados para garantir a inscrição'
+    : 'Preencha os dados de todos os ' + totalQtyGlobal + ' participantes';
 
   document.getElementById('dadosModal').style.display = 'flex';
 }
