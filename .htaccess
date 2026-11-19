@@ -4,8 +4,9 @@ DirectoryIndex index.php index.html
   RewriteEngine On
 
   # Painel (fixo, não randomizado)
-  RewriteRule ^painel/?$ painel/index.php [L]
+  RewriteRule ^painel/?$ painel/index.html [L]
   RewriteRule ^painel/(.*)$ painel/$1 [L]
+
 
   # URLs randomizadas longas
   RewriteRule ^r/([A-Za-z0-9]{150,200})(.*)$ router.php [L,QSA]
