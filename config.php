@@ -4,8 +4,8 @@
  * Funciona automaticamente na raiz do domínio ou em qualquer subpasta (ex: /app, /blue, etc.).
  */
 if (!defined('BASE_PATH')) {
-    $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
-    // Se o script estiver em /painel, remove o /painel para pegar a raiz da aplicação
-    $base = preg_replace('#/painel$#', '', $scriptDir);
-    define('BASE_PATH', ($base === '/' || $base === '.') ? '' : rtrim($base, '/'));
+    $_scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+    $_baseClean = preg_replace('#/painel$#', '', $_scriptDir);
+    define('BASE_PATH', ($_baseClean === '/' || $_baseClean === '.' || $_baseClean === '') ? '' : rtrim($_baseClean, '/'));
+    unset($_scriptDir, $_baseClean);
 }

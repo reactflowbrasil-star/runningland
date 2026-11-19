@@ -84,6 +84,8 @@ if (file_exists(__DIR__ . '/config.php')) {
         }
     }
 }
+$base = (defined('BASE_PATH') && BASE_PATH !== '/' && BASE_PATH !== '.') ? rtrim(BASE_PATH, '/') : '';
+
 
 if (!preg_match('#^/r/([A-Za-z0-9]{150,200})(/.*)?$#', $path, $m)) {
     http_response_code(404);

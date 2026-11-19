@@ -22,6 +22,8 @@ if (file_exists(__DIR__ . '/config.php')) {
     @include __DIR__ . '/config.php';
     if (defined('BASE_PATH')) $base = rtrim(BASE_PATH, '/');
 }
+$base = ($base !== '/' && $base !== '.') ? $base : '';
+
 
 $token = make_token();
 $file = $DATA . '/tokens.json';
