@@ -274,40 +274,7 @@
   .badge-green { background: #dcfce7; color: #15803d; }
   .badge-gold { background: #fef3c7; color: #b45309; }
   .badge-blue { background: #dbeafe; color: #1e40af; }
-  .badge-purple { background: #f3e8ff; color: #7e22ce; }
-  .badge-fire { background: linear-gradient(135deg, #ff416c, #ff4b2b); color: #fff; }
-
-  /* Promo Box Especial */
-  .promo-special-card {
-    background: linear-gradient(135deg, #1e1b4b 0%, #0f172a 100%);
-    border: 2px solid #818cf8;
-    box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.25);
-    border-radius: 14px;
-    padding: 20px;
-    margin-bottom: 24px;
-    position: relative;
-    overflow: hidden;
-  }
-  .promo-special-card::before {
-    content: '';
-    position: absolute;
-    top: -50px;
-    right: -50px;
-    width: 140px;
-    height: 140px;
-    background: radial-gradient(circle, rgba(129, 140, 248, 0.25) 0%, transparent 70%);
-    pointer-events: none;
-  }
-  .promo-special-card .kit-desc { color: #cbd5e1; }
-  .promo-special-card .distance-label { background: #312e81; color: #e0e7ff; }
-  .promo-special-card .distance-row { border-top: 1px solid #312e81; }
-  .promo-special-card .qty button { background: #312e81; border-color: #4338ca; color: #e0e7ff; }
-  .promo-special-card .qty input { background: #1e1b4b; border-color: #4338ca; color: #fff; }
-  .promo-special-card .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); color: #fff; }
-  .promo-special-card .btn-primary:hover { filter: brightness(1.15); }
-  .promo-special-card .kit-main-img { background: #0f172a; border-color: #312e81; }
-  .promo-special-card .kit-thumbs img { background: #0f172a; border-color: #312e81; }
-  .promo-special-card .kit-thumbs img.active { border-color: #818cf8; box-shadow: 0 0 0 2px rgba(129, 140, 248, 0.4); }
+  .badge-orange { background: #ffedd5; color: #c2410c; }
 
   .kit-header h2 { font-size: 18px; font-weight: 700; }
   .price {
@@ -818,10 +785,10 @@ function goToLanding() {
   <div class="grid">
     <div>
       <!-- 0. PROMOÇÃO ESPECIAL: COMPRANDO 2 KITS, O 3º É GRÁTIS! 🤩 (1º Lugar em Destaque) -->
-      <div class="card promo-special-card">
+      <div class="card" style="border: 2px solid #ea580c; margin-bottom: 20px;">
         <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-          <span class="badge-tag badge-fire">🔥 PROMOÇÃO ESPECIAL EXCLUSIVA</span>
-          <span style="font-size: 11px; font-weight: 800; color: #a5b4fc; background: rgba(99,102,241,0.25); padding: 3px 8px; border-radius: 6px;">3 INSCRIÇÕES PELO PREÇO DE 2</span>
+          <span class="badge-tag badge-orange">🔥 Promoção Especial · 3 por 2</span>
+          <span style="font-size: 11px; font-weight: 700; color: #c2410c;">3º Kit 100% Grátis</span>
         </div>
         <div class="kit-header">
           <div>
@@ -835,21 +802,21 @@ function goToLanding() {
             </div>
           </div>
           <div style="flex:1;">
-            <h2 style="color: #fff; font-size: 19px; line-height: 1.3;">PROMOÇÃO ESPECIAL: COMPRANDO 2 KITS, O 3º É GRÁTIS! 🤩</h2>
-            <div class="price" style="color: #38bdf8; font-size: 18px; margin-top: 6px;">
-              <span style="text-decoration:line-through;color:#94a3b8;font-size:14px;font-weight:600;">R$ 329,97</span>
+            <h2>PROMOÇÃO ESPECIAL: COMPRANDO 2 KITS, O 3º É GRÁTIS! 🤩</h2>
+            <div class="price">
+              <span style="text-decoration:line-through;color:#a1a1aa;font-size:14px;font-weight:600;">R$ 329,97</span>
               R$ 219,98
-              <span style="font-size: 12px; color: #4ade80; font-weight: 700; margin-left: 6px;">(Economia de R$ 109,99)</span>
+              <span style="font-size: 12px; color: #15803d; font-weight: 700; margin-left: 6px;">(Economize R$ 109,99)</span>
             </div>
             <p class="kit-desc" style="margin-top:8px;">
-              Garanta a participação do seu grupo! Compre 2 kits completos e leve o 3º kit 100% grátis. Válido para 3 participantes com kits completos (3 camisetas oficiais, 3 sacolas, 3 números de peito e 3 medalhas pós-prova).
+              Compre 2 kits completos e leve o 3º kit totalmente grátis! Combo para 3 participantes com kits oficiais completos (camisetas, sacolas, números de peito e medalhas pós-prova).
             </p>
           </div>
         </div>
 
         <div class="distance-row">
           <div class="distance-label">5KM</div>
-          <div class="distance-price" style="color: #e0e7ff;">R$ 219,98 <span style="font-size: 11px; opacity: .8;">(3 Kits)</span></div>
+          <div class="distance-price">R$ 219,98 <span style="font-size: 11px; color: #71717a; font-weight: 500;">(3 Kits)</span></div>
           <div class="qty">
             <button type="button" onclick="changeQty(this,-1)">−</button>
             <input type="text" value="0" readonly class="qty-trio">
@@ -858,7 +825,7 @@ function goToLanding() {
         </div>
         <div class="distance-row">
           <div class="distance-label">10KM</div>
-          <div class="distance-price" style="color: #e0e7ff;">R$ 219,98 <span style="font-size: 11px; opacity: .8;">(3 Kits)</span></div>
+          <div class="distance-price">R$ 219,98 <span style="font-size: 11px; color: #71717a; font-weight: 500;">(3 Kits)</span></div>
           <div class="qty">
             <button type="button" onclick="changeQty(this,-1)">−</button>
             <input type="text" value="0" readonly class="qty-trio">
@@ -866,7 +833,7 @@ function goToLanding() {
           </div>
         </div>
 
-        <button class="btn-primary" onclick="buy()" style="margin-top: 14px; font-weight: 800;">GARANTIR PROMOÇÃO 3 KITS AGORA</button>
+        <button class="btn-primary" onclick="buy()">COMPRAR AGORA</button>
       </div>
 
       <!-- 1. Kit Promocional - R$60 OFF -->
