@@ -877,57 +877,15 @@ function goToLanding() {
         <button class="btn-primary" onclick="buy()">COMPRAR AGORA</button>
       </div>
 
-      <!-- 3. Kit Corra em Dobro -->
-      <div class="card" style="margin-top:20px; border: 2px solid #eda507;">
-        <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
-          <span class="badge-tag badge-gold">⭐ Combo Promocional · 2 Inscrições</span>
-          <span style="font-size: 11px; font-weight: 700; color: #b45309;">2ª com 50% OFF</span>
-        </div>
-        <div class="kit-header">
-          <div>
-            <img class="kit-main-img" src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/a/k/akitbasico-bluerun-2026_16.png" alt="Kit Corra em Dobro">
-          </div>
-          <div style="flex:1;">
-            <h2>Kit CORRA EM DOBRO: 2ª INSCRIÇÃO COM 50% OFF!</h2>
-            <div class="price">
-              <span style="text-decoration:line-through;color:#a1a1aa;font-size:14px;font-weight:600;">R$ 339,98</span>
-              R$ 149,98
-            </div>
-            <p class="kit-desc" style="margin-top:8px;">Compre sua inscrição e garanta 50% OFF na segunda! Kit composto por 2 inscrições completas (camisetas oficiais, sacolas, números de peito e medalhas pós-prova).</p>
-          </div>
-        </div>
-
-        <div class="distance-row">
-          <div class="distance-label">5KM</div>
-          <div class="distance-price">R$ 149,98</div>
-          <div class="qty">
-            <button type="button" onclick="changeQty(this,-1)">−</button>
-            <input type="text" value="0" readonly class="qty-dobro">
-            <button type="button" onclick="changeQty(this,1)">+</button>
-          </div>
-        </div>
-        <div class="distance-row">
-          <div class="distance-label">10KM</div>
-          <div class="distance-price">R$ 149,98</div>
-          <div class="qty">
-            <button type="button" onclick="changeQty(this,-1)">−</button>
-            <input type="text" value="0" readonly class="qty-dobro">
-            <button type="button" onclick="changeQty(this,1)">+</button>
-          </div>
-        </div>
-
-        <button class="btn-primary" onclick="buy()">COMPRAR AGORA</button>
-      </div>
-
-      <!-- 4. PROMOÇÃO ESPECIAL: COMPRANDO 2 KITS, O 3º É GRÁTIS! 🤩 -->
-      <div class="card" style="border: 2px solid #ea580c; margin-top: 20px;">
+      <!-- 3. PROMOÇÃO ESPECIAL: COMPRE 1 INSCRIÇÃO E A 2ª É GRÁTIS! 🤩 -->
+      <div class="card" style="margin-top:20px; border: 2px solid #ea580c;">
         <div style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-          <span class="badge-tag badge-orange">🔥 Promoção Especial · 3 por 2</span>
-          <span style="font-size: 11px; font-weight: 700; color: #c2410c;">3º Kit 100% Grátis</span>
+          <span class="badge-tag badge-orange">🔥 Promoção Especial · Compre 1, Leve 2</span>
+          <span style="font-size: 11px; font-weight: 700; color: #c2410c;">2ª Inscrição 100% Grátis</span>
         </div>
         <div class="kit-header">
           <div>
-            <img class="kit-main-img" src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/a/k/akitbasico-bluerun-2026_16.png" alt="Promoção Especial - Comprando 2 Kits o 3º é Grátis">
+            <img class="kit-main-img" src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/a/k/akitbasico-bluerun-2026_16.png" alt="Promoção Especial - Na compra de 1 inscrição, a 2ª é Gratuita">
             <div class="kit-thumbs">
               <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/a/k/akitbasico-bluerun-2026_16.png" class="active" onclick="swapKitImg(this)" title="Kit Completo Oficial">
               <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/c/a/camiseta-frente-bluerun-2026_2_10.png" onclick="swapKitImg(this)" title="Camiseta Frente Oficial">
@@ -937,33 +895,33 @@ function goToLanding() {
             </div>
           </div>
           <div style="flex:1;">
-            <h2>PROMOÇÃO ESPECIAL: COMPRANDO 2 KITS, O 3º É GRÁTIS! 🤩</h2>
+            <h2>PROMOÇÃO ESPECIAL: NA COMPRA DE 1 INSCRIÇÃO, A 2ª É GRATUITA! 🤩</h2>
             <div class="price">
-              <span style="text-decoration:line-through;color:#a1a1aa;font-size:14px;font-weight:600;">R$ 329,97</span>
-              R$ 219,98
+              <span style="text-decoration:line-through;color:#a1a1aa;font-size:14px;font-weight:600;">R$ 219,98</span>
+              R$ 109,99
               <span style="font-size: 12px; color: #15803d; font-weight: 700; margin-left: 6px;">(Economize R$ 109,99)</span>
             </div>
             <p class="kit-desc" style="margin-top:8px;">
-              Compre 2 kits completos e leve o 3º kit totalmente grátis! Combo para 3 participantes com kits oficiais completos (camisetas, sacolas, números de peito e medalhas pós-prova).
+              Garanta sua inscrição e ganhe a segunda 100% grátis! Combo válido para 2 participantes com kits oficiais completos (2 camisetas oficiais, 2 sacolas, 2 números de peito e 2 medalhas pós-prova).
             </p>
           </div>
         </div>
 
         <div class="distance-row">
           <div class="distance-label">5KM</div>
-          <div class="distance-price">R$ 219,98 <span style="font-size: 11px; color: #71717a; font-weight: 500;">(3 Kits)</span></div>
+          <div class="distance-price">R$ 109,99 <span style="font-size: 11px; color: #71717a; font-weight: 500;">(2 Inscrições)</span></div>
           <div class="qty">
             <button type="button" onclick="changeQty(this,-1)">−</button>
-            <input type="text" value="0" readonly class="qty-trio">
+            <input type="text" value="0" readonly class="qty-dobro">
             <button type="button" onclick="changeQty(this,1)">+</button>
           </div>
         </div>
         <div class="distance-row">
           <div class="distance-label">10KM</div>
-          <div class="distance-price">R$ 219,98 <span style="font-size: 11px; color: #71717a; font-weight: 500;">(3 Kits)</span></div>
+          <div class="distance-price">R$ 109,99 <span style="font-size: 11px; color: #71717a; font-weight: 500;">(2 Inscrições)</span></div>
           <div class="qty">
             <button type="button" onclick="changeQty(this,-1)">−</button>
-            <input type="text" value="0" readonly class="qty-trio">
+            <input type="text" value="0" readonly class="qty-dobro">
             <button type="button" onclick="changeQty(this,1)">+</button>
           </div>
         </div>
@@ -1467,12 +1425,6 @@ function swapKitImg(thumb) {
 }
 
 function buy() {
-  // 0. PROMOÇÃO ESPECIAL: COMPRANDO 2 KITS, O 3º É GRÁTIS! — R$ 219,98 (3 participantes por unidade)
-  var inputsTrio = document.querySelectorAll('.qty-trio');
-  var qtyTrio5 = inputsTrio[0] ? (parseInt(inputsTrio[0].value) || 0) : 0;
-  var qtyTrio10 = inputsTrio[1] ? (parseInt(inputsTrio[1].value) || 0) : 0;
-  var unidadesTrio = qtyTrio5 + qtyTrio10;
-
   // 1. Kit Promocional - R$60 OFF — R$ 109,99 (1 participante por unidade)
   var inputsPromo = document.querySelectorAll('.qty-promo');
   var qtyPromo5 = inputsPromo[0] ? (parseInt(inputsPromo[0].value) || 0) : 0;
@@ -1485,29 +1437,26 @@ function buy() {
   var qtyBlue10 = inputsBlue[1] ? (parseInt(inputsBlue[1].value) || 0) : 0;
   var unidadesBlue = qtyBlue5 + qtyBlue10;
 
-  // 3. Kit Corra em Dobro — R$ 149,98 (2 participantes por unidade)
+  // 3. PROMOÇÃO ESPECIAL: NA COMPRA DE 1 INSCRIÇÃO, A 2ª É GRATUITA! — R$ 109,99 (2 participantes por unidade)
   var inputsDobro = document.querySelectorAll('.qty-dobro');
   var qtyDobro5 = inputsDobro[0] ? (parseInt(inputsDobro[0].value) || 0) : 0;
   var qtyDobro10 = inputsDobro[1] ? (parseInt(inputsDobro[1].value) || 0) : 0;
   var unidadesDobro = qtyDobro5 + qtyDobro10;
 
-  if (unidadesTrio === 0 && unidadesPromo === 0 && unidadesBlue === 0 && unidadesDobro === 0) {
+  if (unidadesPromo === 0 && unidadesBlue === 0 && unidadesDobro === 0) {
     alert('Por favor, selecione pelo menos uma distância em um dos kits.');
     return;
   }
 
-  // Participantes: Trio(3) + Promo(1) + Blue(1) + Dobro(2)
-  totalQtyGlobal = (unidadesTrio * 3) + (unidadesPromo * 1) + (unidadesBlue * 1) + (unidadesDobro * 2);
-  // Total em R$: Trio(219.98) + Promo(109.99) + Blue(169.99) + Dobro(149.98)
-  totalNumGlobal = (unidadesTrio * 219.98) + (unidadesPromo * 109.99) + (unidadesBlue * 169.99) + (unidadesDobro * 149.98);
+  // Participantes: Promo(1) + Blue(1) + Promoção Compre 1 Leve 2 (2)
+  totalQtyGlobal = (unidadesPromo * 1) + (unidadesBlue * 1) + (unidadesDobro * 2);
+  // Total em R$: Promo(109.99) + Blue(169.99) + Dobro/Promo 1+1(109.99)
+  totalNumGlobal = (unidadesPromo * 109.99) + (unidadesBlue * 169.99) + (unidadesDobro * 109.99);
 
   // Resumo do pedido
   var resumoHtml = '<div style="font-weight:700;margin-bottom:8px;color:#166534;">Resumo do pedido</div>';
   resumoHtml += '<table style="width:100%;border-collapse:collapse;font-size:12px;">';
   resumoHtml += '<tr style="border-bottom:1px solid #bbf7d0;"><th style="text-align:left;padding:4px 0;">Produto</th><th style="text-align:center;">Qtd</th><th style="text-align:right;">Preço</th></tr>';
-  if (unidadesTrio > 0) {
-    resumoHtml += '<tr><td style="padding:6px 0;font-weight:700;color:#4338ca;">PROMOÇÃO: 3 KITS (3º Grátis) 🤩</td><td style="text-align:center;">' + unidadesTrio + '</td><td style="text-align:right;font-weight:700;">R$ ' + (unidadesTrio * 219.98).toFixed(2).replace('.', ',') + '</td></tr>';
-  }
   if (unidadesPromo > 0) {
     resumoHtml += '<tr><td style="padding:6px 0;">Kit Promocional (R$ 60 OFF)</td><td style="text-align:center;">' + unidadesPromo + '</td><td style="text-align:right;">R$ ' + (unidadesPromo * 109.99).toFixed(2).replace('.', ',') + '</td></tr>';
   }
@@ -1515,7 +1464,7 @@ function buy() {
     resumoHtml += '<tr><td style="padding:6px 0;">Kit Blue Run Oficial</td><td style="text-align:center;">' + unidadesBlue + '</td><td style="text-align:right;">R$ ' + (unidadesBlue * 169.99).toFixed(2).replace('.', ',') + '</td></tr>';
   }
   if (unidadesDobro > 0) {
-    resumoHtml += '<tr><td style="padding:6px 0;">Kit Corra em Dobro (2 Inscrições)</td><td style="text-align:center;">' + unidadesDobro + '</td><td style="text-align:right;">R$ ' + (unidadesDobro * 149.98).toFixed(2).replace('.', ',') + '</td></tr>';
+    resumoHtml += '<tr><td style="padding:6px 0;font-weight:700;color:#c2410c;">PROMOÇÃO: 2 INSCRIÇÕES (2ª Grátis) 🤩</td><td style="text-align:center;">' + unidadesDobro + '</td><td style="text-align:right;font-weight:700;">R$ ' + (unidadesDobro * 109.99).toFixed(2).replace('.', ',') + '</td></tr>';
   }
   resumoHtml += '<tr style="border-top:1px solid #bbf7d0;"><td style="padding:6px 0;font-weight:700;" colspan="2">Subtotal</td><td style="text-align:right;font-weight:700;">R$ ' + totalNumGlobal.toFixed(2).replace('.', ',') + '</td></tr>';
   resumoHtml += '<tr><td style="padding:4px 0;" colspan="2">Tarifas</td><td style="text-align:right;">R$ 0,00</td></tr>';
