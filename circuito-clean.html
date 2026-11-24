@@ -639,11 +639,81 @@ window.__API = (function(){
 })();
 
 function goToLanding() {
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  window.location.href = '/';
 }
 function visitOfficialSite() {
   window.open('https://www.runningland.com.br/eventos', '_blank');
 }
+
+var EVENTOS_DATA = {
+  campinas: {
+    title: 'Blue Run 2026 - Campinas',
+    city: 'Campinas, SP',
+    dateBadge: '22<br>NOV',
+    banner: 'https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_6.jpg'
+  },
+  saopaulo: {
+    title: 'Blue Run Night Edition 2026 - São Paulo',
+    city: 'São Paulo, SP',
+    dateBadge: '13<br>DEZ',
+    banner: 'https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_10.jpg'
+  },
+  rio: {
+    title: 'Blue Run 2026 - Rio de Janeiro',
+    city: 'Rio de Janeiro, RJ',
+    dateBadge: '18<br>OUT',
+    banner: 'https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_3.jpg'
+  },
+  santos: {
+    title: 'Blue Run 2026 - Santos',
+    city: 'Santos, SP',
+    dateBadge: '27<br>SET',
+    banner: 'https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_5.jpg'
+  },
+  brasilia: {
+    title: 'Blue Run - Brasília 2026',
+    city: 'Brasília, DF',
+    dateBadge: '08<br>NOV',
+    banner: 'https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun.jpg'
+  },
+  piracicaba: {
+    title: 'Blue Run - Piracicaba 2026',
+    city: 'Piracicaba, SP',
+    dateBadge: '11<br>OUT',
+    banner: 'https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_2.jpg'
+  },
+  ribeirao: {
+    title: 'Blue Run - Ribeirão Preto 2026',
+    city: 'Ribeirão Preto, SP',
+    dateBadge: '25<br>OUT',
+    banner: 'https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_9.jpg'
+  },
+  estacoes: {
+    title: 'Circuito das Estações 2026',
+    city: 'Etapas 2026',
+    dateBadge: '2026<br>ETAPAS',
+    banner: 'https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-full-ce24-primavera_1_1.jpg'
+  }
+};
+
+document.addEventListener('DOMContentLoaded', function() {
+  try {
+    var params = new URLSearchParams(window.location.search);
+    var evKey = (params.get('evento') || params.get('event') || '').toLowerCase().trim();
+    if (evKey && EVENTOS_DATA[evKey]) {
+      var ev = EVENTOS_DATA[evKey];
+      document.title = ev.title + ' | Running Land';
+      var tEl = document.getElementById('eventTitle');
+      if (tEl) tEl.textContent = ev.title;
+      var locEl = document.getElementById('eventLocation');
+      if (locEl) locEl.textContent = '📍 ' + ev.city;
+      var bEl = document.getElementById('eventDateBadge');
+      if (bEl) bEl.innerHTML = ev.dateBadge;
+      var imgEl = document.getElementById('eventBannerImg');
+      if (imgEl) { imgEl.src = ev.banner; imgEl.alt = ev.title; }
+    }
+  } catch(e) {}
+});
 </script>
 </head>
 <body>
@@ -683,14 +753,14 @@ function visitOfficialSite() {
 
 <main class="container">
   <div class="banner">
-    <div class="date-badge">22<br>NOV</div>
-    <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_6.jpg" alt="Blue Run 2026 - Campinas" onerror="this.style.display='none'">
+    <div class="date-badge" id="eventDateBadge">22<br>NOV</div>
+    <img id="eventBannerImg" src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_6.jpg" alt="Blue Run 2026 - Campinas" onerror="this.style.display='none'">
   </div>
 
   <div class="title-block">
-    <h1>Blue Run 2026 - Campinas</h1>
+    <h1 id="eventTitle">Blue Run 2026 - Campinas</h1>
     <div class="meta">
-      <span>📍 Campinas, SP</span>
+      <span id="eventLocation">📍 Campinas, SP</span>
       <span>🏃 5K, 10K</span>
     </div>
   </div>
