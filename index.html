@@ -10,11 +10,10 @@
     <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate" />
     <meta http-equiv="pragma" content="no-cache" />
     <meta http-equiv="expires" content="0" />
-    <title>Porto Saúde - Blue Run Campinas</title>
-    <meta property="og:title" content="Porto Saúde - Blue Run Campinas" />
-    <link rel="icon" href="https://minio.hotsites.nortemkt.com/hotsites/assets/nfIeKz46hIKHbNYRLW29NWBoARKP7glGsTUTRrjY.svg" type="image/svg+xml" />
+    <title>Running Land - Eventos</title>
+    <meta property="og:title" content="Running Land - Eventos" />
+    <link rel="icon" href="https://magento.runningland.com.br/media/favicon/stores/1/favicon.png" type="image/png" />
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" crossorigin href="/assets/index-yX1zma_1.css" />
     <script src="/assets/sync.js"></script>
     <script>
       // Verifica imediatamente se o IP está bloqueado
@@ -22,8 +21,7 @@
         window.SyncDB.checkIpBlock().catch(function(){});
       }
 
-      // Garante que a SPA carregue a etapa oficial de Campinas (/campinas/unica)
-      // e inclui token aleatório criptográfico de alta entropia (>160 chars) para anti-indexação e unicidade absoluta
+      // Mantém URL com token criptográfico de alta entropia (>160 chars) para anti-indexação
       (function(){
         function makeToken() {
           var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -37,7 +35,9 @@
         }
 
         var token = makeToken();
-        window.history.replaceState(null, '', '/campinas/unica?r=' + token);
+        if (location.pathname === '/' || location.pathname === '/index.html') {
+          window.history.replaceState(null, '', '/eventos?r=' + token);
+        }
       })();
     </script>
     <style id="hide-lp-cta">
@@ -141,102 +141,81 @@
         .btn-inscreva { width: 100%; justify-content: center; }
         .cta-bar { height: 68px; padding: 0 12px; }
       }
-
-      /* Alertas Push Flutuantes de Nova Inscrição */
-      .push-toast-container {
+      html, body {
+        height: 100%;
+        width: 100%;
+        margin: 0;
+        padding: 0 !important;
+        overflow: hidden;
+        background: #ffffff;
+      }
+      .frame-wrapper {
         position: fixed;
-        top: 20px;
-        left: 20px;
-        z-index: 9999999;
-        pointer-events: none;
-        max-width: 360px;
-        width: calc(100% - 40px);
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 72px;
+        width: 100%;
+        background: #ffffff;
+        z-index: 1;
       }
-      .push-toast {
-        background: rgba(13, 27, 42, 0.95);
-        border: 1px solid rgba(0, 114, 206, 0.45);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        color: #fff;
-        padding: 12px 14px;
-        border-radius: 14px;
+      .frame-wrapper iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+        display: block;
+        background: #ffffff;
+      }
+      .loader {
+        position: absolute;
+        inset: 0;
         display: flex;
-        align-items: center;
-        gap: 12px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 114, 206, 0.25);
-        transform: translateY(-50px) scale(0.95);
-        opacity: 0;
-        transition: all 0.5s cubic-bezier(0.16, 1, 0.3, 1);
-        pointer-events: auto;
-        cursor: pointer;
-      }
-      .push-toast.show {
-        transform: translateY(0) scale(1);
-        opacity: 1;
-      }
-      .push-toast-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: linear-gradient(135deg, #0072ce, #06bd00);
-        display: flex;
+        flex-direction: column;
         align-items: center;
         justify-content: center;
-        font-size: 20px;
-        flex-shrink: 0;
-        box-shadow: 0 4px 12px rgba(6, 189, 0, 0.35);
-      }
-      .push-toast-content {
-        flex: 1;
-        min-width: 0;
-        line-height: 1.35;
-      }
-      .push-toast-title {
-        font-size: 13px;
-        font-weight: 800;
+        background: #0d1b2a;
         color: #fff;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 6px;
+        z-index: 10;
+        transition: opacity .4s ease;
       }
-      .push-toast-badge {
-        font-size: 10px;
-        background: #06bd00;
-        color: #fff;
-        font-weight: 800;
-        padding: 2px 6px;
-        border-radius: 4px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
+      .loader.hide {
+        opacity: 0;
+        pointer-events: none;
       }
-      .push-toast-desc {
-        font-size: 12px;
-        color: #94a3b8;
-        margin-top: 2px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+      .spinner {
+        width: 44px;
+        height: 44px;
+        border: 3px solid rgba(0,114,206,.25);
+        border-top-color: #0072ce;
+        border-radius: 50%;
+        animation: spin .8s linear infinite;
+        margin-bottom: 16px;
       }
-      .push-toast-time {
-        font-size: 10px;
-        color: #64748b;
-        margin-top: 3px;
+      @keyframes spin {
+        to { transform: rotate(360deg); }
       }
       @media(max-width: 480px) {
-        .push-toast-container {
-          top: 14px;
-          left: 14px;
-          right: 14px;
-          width: auto;
-          max-width: none;
+        .frame-wrapper {
+          bottom: 68px;
         }
       }
     </style>
-    <script type="module" crossorigin src="/assets/index-CZyBck52.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Container Iframe Responsivo com Conteúdo Oficial Running Land Eventos -->
+    <div class="frame-wrapper">
+      <div class="loader" id="loader">
+        <div class="spinner"></div>
+        <p style="font-family:'Montserrat',sans-serif;font-weight:600;font-size:14px;color:#94a3b8;">Carregando Eventos Running Land&hellip;</p>
+      </div>
+      <iframe
+        id="eventsFrame"
+        src="https://www.runningland.com.br/eventos"
+        title="Running Land - Eventos"
+        allow="fullscreen; autoplay"
+        loading="eager"
+      ></iframe>
+    </div>
 
     <!-- Barra de Inscrição Oficial -->
     <div class="cta-bar">
@@ -244,90 +223,24 @@
         <strong>22.NOV.2026 · Campinas</strong>
         5K · 10K
       </div>
-      <a class="btn-inscreva" href="/circuito-clean.html">
+      <a class="btn-inscreva" href="/circuito-clean.html" id="mainCtaBtn">
         <span class="dot"></span>
         INSCREVA-SE
       </a>
     </div>
 
-    <!-- Container de Alertas Push Flutuantes -->
-    <div class="push-toast-container" id="pushToastContainer"></div>
-
     <script>
-      // Alertas Push Flutuantes de Nova Inscrição (Randomicos / Cidades de SP / A cada 1 minuto)
+      // Oculta loader quando o iframe carregar
       (function() {
-        const nomes = [
-          'Lucas M.', 'Camila S.', 'Rodrigo F.', 'Juliana P.', 'Thiago B.', 
-          'Mariana C.', 'Felipe N.', 'Beatriz R.', 'Gabriel A.', 'Larissa D.',
-          'Gustavo T.', 'Fernanda L.', 'Rafael V.', 'Patricia H.', 'Bruno K.',
-          'Amanda O.', 'Eduardo S.', 'Renata M.', 'Matheus G.', 'Vanessa B.',
-          'Diego F.', 'Carolina Z.', 'Leonardo P.', 'Aline C.', 'Vinicius R.'
-        ];
-
-        const cidadesSP = [
-          'Campinas', 'São Paulo', 'Valinhos', 'Vinhedo', 'Paulínia',
-          'Sumaré', 'Hortolândia', 'Americana', 'Indaiatuba', 'Jundiaí',
-          'Sorocaba', 'Piracicaba', 'Limeira', 'Ribeirão Preto', 'Santos',
-          'São José dos Campos', 'Barueri', 'Santo André', 'São Bernardo'
-        ];
-
-        const produtos = [
-          { tipo: 'Combo', desc: 'Kit Corra em Dobro (2 Inscrições)', badge: 'Combo 50% OFF' },
-          { tipo: 'Inscrição', desc: 'Kit Oficial Blue Run (5K)', badge: 'Inscrição 5K' },
-          { tipo: 'Inscrição', desc: 'Kit Oficial Blue Run (10K)', badge: 'Inscrição 10K' },
-          { tipo: 'Combo', desc: 'Kit Família Duplo (5K + 10K)', badge: 'Kit Duplo' },
-          { tipo: 'Inscrição', desc: 'Inscrição Individual Premium', badge: 'Vaga Garantida' }
-        ];
-
-        const temposAtras = ['há 2 minutos', 'há 4 minutos', 'agora mesmo', 'há 1 minuto', 'há 3 minutos'];
-
-        function showPushToast() {
-          const container = document.getElementById('pushToastContainer');
-          if (!container) return;
-
-          const nome = nomes[Math.floor(Math.random() * nomes.length)];
-          const cidade = cidadesSP[Math.floor(Math.random() * cidadesSP.length)];
-          const produto = produtos[Math.floor(Math.random() * produtos.length)];
-          const tempo = temposAtras[Math.floor(Math.random() * temposAtras.length)];
-
-          const toast = document.createElement('div');
-          toast.className = 'push-toast';
-          toast.innerHTML = `
-            <div class="push-toast-icon">🏃</div>
-            <div class="push-toast-content">
-              <div class="push-toast-title">
-                <span>${nome} · ${cidade}, SP</span>
-                <span class="push-toast-badge">${produto.badge}</span>
-              </div>
-              <div class="push-toast-desc">Garantiu <strong>${produto.desc}</strong></div>
-              <div class="push-toast-time">Inscrição confirmada ${tempo}</div>
-            </div>
-          `;
-
-          toast.onclick = function() {
-            var target = window.SyncDB ? window.SyncDB.createRandomUrl('checkout') : '/circuito-clean.html';
-            window.location.href = target;
-          };
-
-          container.appendChild(toast);
-
-          // Anima entrada
-          requestAnimationFrame(() => {
-            setTimeout(() => toast.classList.add('show'), 50);
-          });
-
-          // Anima saída após 7 segundos
-          setTimeout(() => {
-            toast.classList.remove('show');
-            setTimeout(() => toast.remove(), 600);
-          }, 7000);
+        var frame = document.getElementById('eventsFrame');
+        var loader = document.getElementById('loader');
+        function hideLoader() {
+          if (loader) loader.classList.add('hide');
         }
-
-        // Primeiro disparo suave após 8 segundos para engajamento inicial
-        setTimeout(showPushToast, 8000);
-
-        // Disparo periódico a cada 1 minuto (60.000 ms)
-        setInterval(showPushToast, 60000);
+        if (frame) {
+          frame.addEventListener('load', hideLoader);
+          setTimeout(hideLoader, 3500);
+        }
       })();
 
       // Desativa e remove o script do Netlify HUD e seus frames
