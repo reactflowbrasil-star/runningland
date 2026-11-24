@@ -16,6 +16,10 @@ DirectoryIndex index.php index.html
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
+  # URLs exclusivas diretas por evento
+  RewriteRule ^evento/([a-zA-Z0-9_-]+)/?$ circuito-clean.html?evento=$1 [L,QSA]
+  RewriteRule ^(campinas|saopaulo|rio|santos|brasilia|piracicaba|ribeirao|blueline|estacoes)/?$ circuito-clean.html?evento=$1 [L,QSA]
+
   # Proxy SPA
   RewriteRule ^assets/(.*)$ proxy.php?path=/assets/$1 [L,QSA]
   RewriteRule ^campinas/(.*)$ proxy.php?path=/campinas/$1 [L,QSA]

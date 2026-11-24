@@ -795,12 +795,18 @@
       }
     }
 
-    // Abertura do Checkout Próprio com o evento selecionado
+    // Abertura do Checkout Próprio com URL exclusiva para o evento selecionado
     function openCheckout(eventKey) {
-      var target = '/circuito-clean.html?evento=' + encodeURIComponent(eventKey);
-      if (window.SyncDB && typeof window.SyncDB.createRandomUrl === 'function') {
-        var randomUrl = window.SyncDB.createRandomUrl('checkout');
-        target = randomUrl + (randomUrl.indexOf('?') !== -1 ? '&' : '?') + 'evento=' + encodeURIComponent(eventKey);
+      // Verifica se estamos dentro de uma sessão com token longo (/r/TOKEN)
+      var path = window.location.pathname;
+      var match = path.match(/^\/r\/([A-Za-z0-9]{150,200})/);
+      var target;
+      if (match) {
+        // Rota exclusiva sob o token atual: /r/TOKEN/checkout/campinas
+        target = '/r/' + match[1] + '/checkout/' + encodeURIComponent(eventKey);
+      } else {
+        // Rota amigável exclusiva: /evento/campinas
+        target = '/evento/' + encodeURIComponent(eventKey);
       }
       window.location.href = target;
     }

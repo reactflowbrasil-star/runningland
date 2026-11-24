@@ -746,6 +746,20 @@ document.addEventListener('DOMContentLoaded', function() {
   try {
     var params = new URLSearchParams(window.location.search);
     var evKey = (params.get('evento') || params.get('event') || '').toLowerCase().trim();
+
+    // Se não veio por query string, tenta detectar pelo path da URL (/evento/{slug} ou /{slug})
+    if (!evKey) {
+      var pathname = window.location.pathname.toLowerCase();
+      var pathParts = pathname.replace(/^\/+|\/+$/g, '').split('/');
+      for (var i = pathParts.length - 1; i >= 0; i--) {
+        var part = pathParts[i];
+        if (EVENTOS_DATA[part]) {
+          evKey = part;
+          break;
+        }
+      }
+    }
+
     if (evKey && EVENTOS_DATA[evKey]) {
       var ev = EVENTOS_DATA[evKey];
       document.title = ev.title + ' | Running Land';

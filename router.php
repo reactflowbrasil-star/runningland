@@ -130,11 +130,39 @@ $_SESSION['url_token'] = $token;
 
 $prefix = ($base ? $base : '') . '/r/' . $token;
 
-// sub-rotas
-if ($rest === '/checkout' || $rest === '/checkout/') {
+// sub-rotas de checkout (exclusivas por evento: /r/TOKEN/checkout/campinas ou /r/TOKEN/rio)
+$isCheckout = false;
+$evFromPath = '';
+
+if (preg_match('#^/checkout(?:/([a-zA-Z0-9_-]+))?/?$#', $rest, $cm)) {
+    $isCheckout = true;
+    if (!empty($cm[1])) $evFromPath = strtolower($cm[1]);
+} elseif (preg_match('#^/evento(?:/([a-zA-Z0-9_-]+))?/?$#', $rest, $cm)) {
+    $isCheckout = true;
+    if (!empty($cm[1])) $evFromPath = strtolower($cm[1]);
+} elseif (preg_match('#^/([a-zA-Z0-9_-]+)/?$#', $rest, $cm)) {
+    // Slugs diretos conhecidos de eventos
+    $knownEvents = ['campinas', 'saopaulo', 'rio', 'santos', 'brasilia', 'piracicaba', 'ribeirao', 'blueline', 'estacoes'];
+    if (in_array(strtolower($cm[1]), $knownEvents)) {
+        $isCheckout = true;
+        $evFromPath = strtolower($cm[1]);
+    }
+}
+
+if ($isCheckout) {
     $file = __DIR__ . '/circuito-clean.html';
     if (!is_file($file)) { http_response_code(404); exit('checkout missing'); }
     $html = file_get_contents($file);
+
+    // Se um evento específico foi passado na URL, injeta no script inicial
+    if (!empty($evFromPath)) {
+        $html = str_replace(
+            "var evKey = (params.get('evento') || params.get('event') || '').toLowerCase().trim();",
+            "var evKey = '" . addslashes($evFromPath) . "';",
+            $html
+        );
+    }
+
     // reescreve links relativos de api e assets para funcionar sob /r/TOKEN/
     $html = str_replace(
         ["fetch('api.php", 'href="circuito-clean.html', "href='circuito-clean.html"],
