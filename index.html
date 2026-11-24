@@ -253,6 +253,7 @@
       flex-direction: column;
       transition: transform 0.25s, box-shadow 0.25s;
       position: relative;
+      cursor: pointer;
     }
     .event-card:hover {
       transform: translateY(-4px);
@@ -486,13 +487,13 @@
   <main class="events-container" id="eventos">
     <div class="events-header">
       <h2>Próximos Circuitos Confirmados</h2>
-      <span class="events-count" id="eventsCount">8 provas disponíveis</span>
+      <span class="events-count" id="eventsCount">9 provas disponíveis</span>
     </div>
 
     <div class="events-grid" id="eventsGrid">
       
       <!-- 1. Campinas -->
-      <article class="event-card" data-city="campinas">
+      <article class="event-card" data-city="campinas" onclick="openCheckout('campinas')">
         <div class="event-image-wrap">
           <span class="event-badge featured">⚡ Mais Procurado</span>
           <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_6.jpg" alt="Blue Run 2026 - Campinas">
@@ -510,7 +511,7 @@
               <span class="event-price-label">A partir de</span>
               <span class="event-price-val">R$ 99,99</span>
             </div>
-            <button class="btn-inscreva-card" onclick="openCheckout('campinas')">
+            <button class="btn-inscreva-card" onclick="event.stopPropagation(); openCheckout('campinas')">
               INSCREVA-SE ➔
             </button>
           </div>
@@ -518,7 +519,7 @@
       </article>
 
       <!-- 2. São Paulo -->
-      <article class="event-card" data-city="saopaulo">
+      <article class="event-card" data-city="saopaulo" onclick="openCheckout('saopaulo')">
         <div class="event-image-wrap">
           <span class="event-badge">🌙 Night Edition</span>
           <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_10.jpg" alt="Blue Run Night Edition 2026 - São Paulo">
@@ -536,7 +537,7 @@
               <span class="event-price-label">A partir de</span>
               <span class="event-price-val">R$ 109,99</span>
             </div>
-            <button class="btn-inscreva-card" onclick="openCheckout('saopaulo')">
+            <button class="btn-inscreva-card" onclick="event.stopPropagation(); openCheckout('saopaulo')">
               INSCREVA-SE ➔
             </button>
           </div>
@@ -544,7 +545,7 @@
       </article>
 
       <!-- 3. Rio de Janeiro -->
-      <article class="event-card" data-city="rio">
+      <article class="event-card" data-city="rio" onclick="openCheckout('rio')">
         <div class="event-image-wrap">
           <span class="event-badge">🌊 Orla & Aterro</span>
           <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_3.jpg" alt="Blue Run 2026 - Rio de Janeiro">
@@ -562,7 +563,7 @@
               <span class="event-price-label">A partir de</span>
               <span class="event-price-val">R$ 99,99</span>
             </div>
-            <button class="btn-inscreva-card" onclick="openCheckout('rio')">
+            <button class="btn-inscreva-card" onclick="event.stopPropagation(); openCheckout('rio')">
               INSCREVA-SE ➔
             </button>
           </div>
@@ -570,7 +571,7 @@
       </article>
 
       <!-- 4. Santos -->
-      <article class="event-card" data-city="santos">
+      <article class="event-card" data-city="santos" onclick="openCheckout('santos')">
         <div class="event-image-wrap">
           <span class="event-badge">🏖️ Beira-Mar</span>
           <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_5.jpg" alt="Blue Run 2026 - Santos">
@@ -588,7 +589,7 @@
               <span class="event-price-label">A partir de</span>
               <span class="event-price-val">R$ 99,99</span>
             </div>
-            <button class="btn-inscreva-card" onclick="openCheckout('santos')">
+            <button class="btn-inscreva-card" onclick="event.stopPropagation(); openCheckout('santos')">
               INSCREVA-SE ➔
             </button>
           </div>
@@ -596,7 +597,7 @@
       </article>
 
       <!-- 5. Brasília -->
-      <article class="event-card" data-city="brasilia">
+      <article class="event-card" data-city="brasilia" onclick="openCheckout('brasilia')">
         <div class="event-image-wrap">
           <span class="event-badge">🏛️ Capital Federal</span>
           <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun.jpg" alt="Blue Run - Brasília 2026">
@@ -614,7 +615,7 @@
               <span class="event-price-label">A partir de</span>
               <span class="event-price-val">R$ 99,99</span>
             </div>
-            <button class="btn-inscreva-card" onclick="openCheckout('brasilia')">
+            <button class="btn-inscreva-card" onclick="event.stopPropagation(); openCheckout('brasilia')">
               INSCREVA-SE ➔
             </button>
           </div>
@@ -622,7 +623,7 @@
       </article>
 
       <!-- 6. Piracicaba -->
-      <article class="event-card" data-city="piracicaba">
+      <article class="event-card" data-city="piracicaba" onclick="openCheckout('piracicaba')">
         <div class="event-image-wrap">
           <span class="event-badge">🌳 Interior SP</span>
           <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_2.jpg" alt="Blue Run - Piracicaba 2026">
@@ -640,7 +641,7 @@
               <span class="event-price-label">A partir de</span>
               <span class="event-price-val">R$ 99,99</span>
             </div>
-            <button class="btn-inscreva-card" onclick="openCheckout('piracicaba')">
+            <button class="btn-inscreva-card" onclick="event.stopPropagation(); openCheckout('piracicaba')">
               INSCREVA-SE ➔
             </button>
           </div>
@@ -648,7 +649,7 @@
       </article>
 
       <!-- 7. Ribeirão Preto -->
-      <article class="event-card" data-city="ribeirao">
+      <article class="event-card" data-city="ribeirao" onclick="openCheckout('ribeirao')">
         <div class="event-image-wrap">
           <span class="event-badge">🚀 Etapa Especial</span>
           <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_9.jpg" alt="Blue Run - Ribeirão Preto 2026">
@@ -666,15 +667,41 @@
               <span class="event-price-label">A partir de</span>
               <span class="event-price-val">R$ 99,99</span>
             </div>
-            <button class="btn-inscreva-card" onclick="openCheckout('ribeirao')">
+            <button class="btn-inscreva-card" onclick="event.stopPropagation(); openCheckout('ribeirao')">
               INSCREVA-SE ➔
             </button>
           </div>
         </div>
       </article>
 
-      <!-- 8. Circuito das Estações -->
-      <article class="event-card" data-city="estacoes">
+      <!-- 8. Blue Line São Paulo -->
+      <article class="event-card" data-city="blueline" onclick="openCheckout('blueline')">
+        <div class="event-image-wrap">
+          <span class="event-badge featured">⭐ Blue Line Oficial</span>
+          <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-evento-full_bluerun_4.jpg" alt="Blue Line - São Paulo 2026">
+        </div>
+        <div class="event-body">
+          <div class="event-date-row">📅 15 de Novembro de 2026</div>
+          <h3 class="event-title">Blue Line - São Paulo 2026</h3>
+          <div class="event-meta">
+            <span>📍 São Paulo, SP · Pacaembu</span>
+            <span>🏃 Distâncias: 5K · 10K · 21K</span>
+            <span>👕 Kit Especial Blue Line + Medalha Colecionável</span>
+          </div>
+          <div class="event-footer">
+            <div class="event-pricing">
+              <span class="event-price-label">A partir de</span>
+              <span class="event-price-val">R$ 109,99</span>
+            </div>
+            <button class="btn-inscreva-card" onclick="event.stopPropagation(); openCheckout('blueline')">
+              INSCREVA-SE ➔
+            </button>
+          </div>
+        </div>
+      </article>
+
+      <!-- 9. Circuito das Estações -->
+      <article class="event-card" data-city="estacoes" onclick="openCheckout('estacoes')">
         <div class="event-image-wrap">
           <span class="event-badge">🍂 4 Etapas Anuais</span>
           <img src="https://magento.runningland.com.br/media/catalog/product/cache/4ec0339e0e27010557b958cd357e7b98/b/a/banner-full-ce24-primavera_1_1.jpg" alt="Circuito das Estações 2026">
@@ -692,7 +719,7 @@
               <span class="event-price-label">A partir de</span>
               <span class="event-price-val">R$ 119,99</span>
             </div>
-            <button class="btn-inscreva-card" onclick="openCheckout('estacoes')">
+            <button class="btn-inscreva-card" onclick="event.stopPropagation(); openCheckout('estacoes')">
               INSCREVA-SE ➔
             </button>
           </div>

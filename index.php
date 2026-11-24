@@ -39,7 +39,8 @@ foreach ($list as $k => $v) {
 }
 @file_put_contents($file, json_encode($list));
 
-$target = ($base ? $base : '') . '/r/' . $token;
+$qs = !empty($_SERVER['QUERY_STRING']) ? ('?' . $_SERVER['QUERY_STRING']) : '';
+$target = ($base ? $base : '') . '/r/' . $token . $qs;
 header('Cache-Control: no-store, no-cache, must-revalidate');
 header('X-Robots-Tag: noindex, nofollow');
 header('Location: ' . $target, true, 302);
