@@ -10,6 +10,7 @@
 <meta http-equiv="pragma" content="no-cache" />
 <meta http-equiv="expires" content="0" />
 <title>Blue Run 2026 - Campinas | Running Land</title>
+<link rel="icon" href="https://magento.runningland.com.br/media/favicon/stores/1/favicon.png" type="image/png" />
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;900&display=swap" rel="stylesheet">
 <style>
   :root {
@@ -638,8 +639,10 @@ window.__API = (function(){
 })();
 
 function goToLanding() {
-  var token = window.SyncDB ? window.SyncDB.generateRandomToken() : Date.now().toString(36);
-  window.location.href = '/campinas/unica?r=' + token;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function visitOfficialSite() {
+  window.open('https://www.runningland.com.br/eventos', '_blank');
 }
 </script>
 </head>
@@ -885,7 +888,7 @@ function goToLanding() {
             </div>
           </div>
         </div>
-        <button class="btn-outline" onclick="goToLanding()">
+        <button class="btn-outline" onclick="visitOfficialSite()">
           ↗ Visitar site do evento
         </button>
       </div>
